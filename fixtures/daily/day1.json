@@ -1,0 +1,36 @@
+{
+  "recordings": [
+    {
+      "recordingId": "DUMMY-REC-001",
+      "meetingKey": "dummy-mk-001",
+      "startTimeinMs": 1790086400000,
+      "duration": 1800000,
+      "isTranscriptGenerated": true,
+      "isTranscriptionEnabled": true,
+      "isSummaryGenerated": false
+    },
+    {
+      "recordingId": "DUMMY-REC-002",
+      "meetingKey": "dummy-mk-002",
+      "startTimeinMs": 1790172800000,
+      "duration": 1800000,
+      "isTranscriptGenerated": true,
+      "isTranscriptionEnabled": true,
+      "isSummaryGenerated": false
+    },
+    {
+      "recordingId": "DUMMY-REC-003",
+      "meetingKey": "dummy-mk-003",
+      "startTimeinMs": 1790259200000,
+      "duration": 1800000,
+      "isTranscriptGenerated": true,
+      "isTranscriptionEnabled": true,
+      "isSummaryGenerated": false
+    }
+  ],
+  "transcripts": {
+    "DUMMY-REC-001": "Synthetic sentence 1 about quarterly budget planning and hiring targets; the team agrees on owner 1 and a due date. Synthetic sentence 2 about quarterly budget planning and hiring targets; the team agrees on owner 2 and a due date. Synthetic sentence 3 about quarterly budget planning and hiring targets; the team agrees on owner 3 and a due date. Synthetic sentence 4 about quarterly budget planning and hiring targets; the team agrees on owner 4 and a due date. Synthetic sentence 5 about quarterly budget planning and hiring targets; the team agrees on owner 5 and a due date. Synthetic sentence 6 about quarterly budget planning and hiring targets; the team agrees on owner 6 and a due date. Synthetic sentence 7 about quarterly budget planning and hiring targets; the team agrees on owner 7 and a due date. Synthetic sentence 8 about quarterly budget planning and hiring targets; the team agrees on owner 8 and a due date. Synthetic sentence 9 about quarterly budget planning and hiring targets; the team agrees on owner 9 and a due date. Synthetic sentence 10 about quarterly budget planning and hiring targets; the team agrees on owner 10 and a due date. Synthetic sentence 11 about quarterly budget planning and hiring targets; the team agrees on owner 11 and a due date. Synthetic sentence 12 about quarterly budget planning and hiring targets; the team agrees on owner 12 and a due date.",
+    "DUMMY-REC-002": "Synthetic sentence 1 about customer onboarding checklist and support handoff; the team agrees on owner 1 and a due date. Synthetic sentence 2 about customer onboarding checklist and support handoff; the team agrees on owner 2 and a due date. Synthetic sentence 3 about customer onboarding checklist and support handoff; the team agrees on owner 3 and a due date. Synthetic sentence 4 about customer onboarding checklist and support handoff; the team agrees on owner 4 and a due date. Synthetic sentence 5 about customer onboarding checklist and support handoff; the team agrees on owner 5 and a due date. Synthetic sentence 6 about customer onboarding checklist and support handoff; the team agrees on owner 6 and a due date. Synthetic sentence 7 about customer onboarding checklist and support handoff; the team agrees on owner 7 and a due date. Synthetic sentence 8 about customer onboarding checklist and support handoff; the team agrees on owner 8 and a due date. Synthetic sentence 9 about customer onboarding checklist and support handoff; the team agrees on owner 9 and a due date. Synthetic sentence 10 about customer onboarding checklist and support handoff; the team agrees on owner 10 and a due date. Synthetic sentence 11 about customer onboarding checklist and support handoff; the team agrees on owner 11 and a due date. Synthetic sentence 12 about customer onboarding checklist and support handoff; the team agrees on owner 12 and a due date.",
+    "DUMMY-REC-003": "Synthetic sentence 1 about security review of the data retention policy; the team agrees on owner 1 and a due date. Synthetic sentence 2 about security review of the data retention policy; the team agrees on owner 2 and a due date. Synthetic sentence 3 about security review of the data retention policy; the team agrees on owner 3 and a due date. Synthetic sentence 4 about security review of the data retention policy; the team agrees on owner 4 and a due date. Synthetic sentence 5 about security review of the data retention policy; the team agrees on owner 5 and a due date. Synthetic sentence 6 about security review of the data retention policy; the team agrees on owner 6 and a due date. Synthetic sentence 7 about security review of the data retention policy; the team agrees on owner 7 and a due date. Synthetic sentence 8 about security review of the data retention policy; the team agrees on owner 8 and a due date. Synthetic sentence 9 about security review of the data retention policy; the team agrees on owner 9 and a due date. Synthetic sentence 10 about security review of the data retention policy; the team agrees on owner 10 and a due date. Synthetic sentence 11 about security review of the data retention policy; the team agrees on owner 11 and a due date. Synthetic sentence 12 about security review of the data retention policy; the team agrees on owner 12 and a due date."
+  }
+}

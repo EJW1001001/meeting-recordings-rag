@@ -1,0 +1,32 @@
+[project]
+name = "meeting-rag"
+version = "0.1.0"
+description = "Meeting local pilot: inventory, bounded media download, native/ASR transcripts, hybrid search and summaries"
+requires-python = ">=3.12"
+# Runtime dependencies are pinned in requirements.lock (tested set); these are the minimum compatible ranges.
+dependencies = [
+  "requests>=2.32",
+  "python-dotenv>=1.0",
+  "PyYAML>=6.0",
+  "numpy",
+  "faster-whisper>=1.2",
+  "imageio-ffmpeg>=0.5",
+  "sentence-transformers>=5.0",
+  "fastapi>=0.110",
+  "uvicorn>=0.30",
+  "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+pinecone = ["pinecone>=5,<9"]   # optional hosted vector store (VECTOR_BACKEND=pinecone); synthetic data only unless approved
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "visual_lab/tests"]   # visual_lab/ is optional: a missing folder is ignored
+pythonpath = ["src", "."]
+markers = [
+  "real_model: needs the real embedding model (skipped when unavailable)",
+  "real_container: uses the real ffmpeg container check",
+]

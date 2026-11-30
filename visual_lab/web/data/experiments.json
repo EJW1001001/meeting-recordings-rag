@@ -1,0 +1,531 @@
+{
+  "caption": "Numbers: 69 tuning questions / 57 new questions (never used for tuning). One question moves a metric by 0.024.",
+  "stages": [
+    {
+      "id": "transcription",
+      "label": "Transcription",
+      "optional": false,
+      "summary": "Turning audio into text. Platform's own text is used when it exists; local Whisper is the fallback.",
+      "note": "Speed on CPU. Benchmark: 2 clips of one voice, so base, small and turbo are within noise.",
+      "decisions": [
+        {
+          "id": "whisper-size",
+          "title": "Which Whisper size?",
+          "type": "pick",
+          "columns": [
+            {"key": "wer", "label": "word errors (WER)"},
+            {"key": "speed", "label": "1 h of audio takes"},
+            {"key": "ram", "label": "memory"}
+          ],
+          "options": [
+            {"id": "w-tiny", "name": "Tiny", "status": "no_gain", "tag": "", "desc": "Fastest, clearly worse.",
+             "metrics": {"wer": {"text": "21.8%"}, "speed": {"text": "2 min"}, "ram": {"text": "278 MB"}}},
+            {"id": "w-base", "name": "Base", "status": "winner", "tag": "", "desc": "Best speed / quality trade-off in the benchmark.",
+             "metrics": {"wer": {"text": "16.7%"}, "speed": {"text": "4 min"}, "ram": {"text": "482 MB"}}},
+            {"id": "w-small", "name": "Small", "status": "no_gain", "tag": "", "desc": "Close to base, slower.",
+             "metrics": {"wer": {"text": "17.2%"}, "speed": {"text": "9 min"}, "ram": {"text": "839 MB"}}},
+            {"id": "w-turbo", "name": "Large-v3-turbo", "status": "no_gain", "tag": "", "desc": "Slightly better, about 7x slower than base.",
+             "metrics": {"wer": {"text": "15.9%"}, "speed": {"text": "25 min"}, "ram": {"text": "2236 MB"}}}
+          ],
+          "no_gain": []
+        },
+        {
+          "id": "speakers",
+          "title": "Who said what?",
+          "type": "optional",
+          "columns": [
+            {"key": "words_time", "label": "word timestamps"},
+            {"key": "speakers", "label": "speakers"},
+            {"key": "cost", "label": "10 min of audio takes"}
+          ],
+          "options": [
+            {"id": "platform-native", "name": "Platform text", "status": "baseline", "tag": "", "desc": "What we use today.",
+             "metrics": {"words_time": {"text": "none"}, "speakers": {"text": "none"}, "cost": {"text": "not needed"}}},
+            {"id": "whisperx", "name": "WhisperX + pyannote", "status": "kept", "tag": "", "desc": "Works on a real clip. Not compared with search yet.",
+             "metrics": {"words_time": {"text": "933 of 933"}, "speakers": {"text": "2 voices found"}, "cost": {"text": "about 6 min"}}}
+          ],
+          "no_gain": []
+        }
+      ]
+    },
+    {
+      "id": "chunking",
+      "label": "Chunking",
+      "optional": false,
+      "summary": "Four ways to cut the same text.",
+      "note": "Turns would only show its full value with speaker labels and timestamps (WhisperX + pyannote).",
+      "decisions": [
+        {
+          "id": "chunker",
+          "title": "Which chunker?",
+          "type": "pick",
+          "columns": [
+            {
+              "key": "chunks",
+              "label": "chunks"
+            },
+            {
+              "key": "recall5",
+              "label": "recall@5"
+            },
+            {
+              "key": "false_certainty",
+              "label": "false certainty"
+            }
+          ],
+          "options": [
+            {
+              "id": "words-v1",
+              "name": "Words",
+              "status": "replaced",
+              "tag": "",
+              "desc": "Old: 150-word cuts.",
+              "metrics": {
+                "chunks": {
+                  "value": 436
+                },
+                "recall5": {
+                  "tuning": 0.74
+                },
+                "false_certainty": {
+                  "tuning": 0.41
+                }
+              }
+            },
+            {
+              "id": "tok-v1",
+              "name": "Tokens",
+              "status": "winner",
+              "tag": "",
+              "desc": "200 tokens, whole sentences, 15% overlap.",
+              "metrics": {
+                "chunks": {
+                  "value": 327
+                },
+                "recall5": {
+                  "tuning": 0.82,
+                  "new": 0.86
+                },
+                "false_certainty": {
+                  "tuning": 0.22,
+                  "new": 0.07
+                }
+              }
+            },
+            {
+              "id": "turns-v1",
+              "name": "Turns",
+              "status": "kept",
+              "tag": "",
+              "desc": "Whole turns, short ones merged. No clear winner (--chunker turns).",
+              "metrics": {
+                "chunks": {
+                  "value": 364
+                },
+                "recall5": {
+                  "tuning": 0.79,
+                  "new": 0.91
+                },
+                "false_certainty": {
+                  "tuning": 0.37,
+                  "new": 0.07
+                }
+              }
+            },
+            {
+              "id": "semantic",
+              "name": "Semantic",
+              "status": "no_gain",
+              "tag": "",
+              "desc": "Cuts where the topic changes. Same recall, more chunks.",
+              "metrics": {
+                "chunks": {
+                  "value": 423
+                },
+                "recall5": {
+                  "tuning": 0.82
+                },
+                "false_certainty": {
+                  "tuning": 0.41
+                }
+              }
+            }
+          ],
+          "no_gain": [
+            "Two neighbour chunks, or 40 candidates: changed at most one question."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "embedding",
+      "label": "Embedding",
+      "optional": false,
+      "summary": "The embedding model makes one vector (a row of numbers) per passage.",
+      "note": "Same size class, ranking-only mode, tuning set.",
+      "decisions": [
+        {
+          "id": "embedder",
+          "title": "Which model makes the vectors?",
+          "type": "pick",
+          "columns": [
+            {
+              "key": "recall5",
+              "label": "recall@5"
+            },
+            {
+              "key": "mrr",
+              "label": "MRR"
+            }
+          ],
+          "options": [
+            {
+              "id": "minilm",
+              "name": "MiniLM-L6",
+              "status": "winner",
+              "tag": "",
+              "desc": "22M parameters, 384-number vectors.",
+              "metrics": {
+                "recall5": {
+                  "tuning": 0.798
+                },
+                "mrr": {
+                  "tuning": 0.664
+                }
+              }
+            },
+            {
+              "id": "arctic-xs",
+              "name": "Arctic-embed-xs",
+              "status": "no_gain",
+              "tag": "",
+              "desc": "Snowflake. +2 questions, inside the noise.",
+              "metrics": {
+                "recall5": {
+                  "tuning": 0.845
+                },
+                "mrr": {
+                  "tuning": 0.671
+                }
+              }
+            },
+            {
+              "id": "bge-small",
+              "name": "BGE-small",
+              "status": "no_gain",
+              "tag": "",
+              "desc": "BAAI, 33M parameters.",
+              "metrics": {
+                "recall5": {
+                  "tuning": 0.821
+                },
+                "mrr": {
+                  "tuning": 0.671
+                }
+              }
+            }
+          ],
+          "no_gain": []
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "label": "Search",
+      "optional": false,
+      "summary": "How passages are found for a question.",
+      "note": "",
+      "decisions": [
+        {
+          "id": "search",
+          "title": "Keywords only, meaning only, or both?",
+          "type": "pick",
+          "columns": [
+            {
+              "key": "recall5",
+              "label": "recall@5"
+            },
+            {
+              "key": "mrr",
+              "label": "MRR"
+            },
+            {
+              "key": "false_certainty",
+              "label": "false certainty"
+            }
+          ],
+          "options": [
+            {
+              "id": "bm25",
+              "name": "Keywords only",
+              "status": "replaced",
+              "tag": "",
+              "desc": "Exact words",
+              "metrics": {
+                "recall5": {
+                  "tuning": 0.46,
+                  "new": 0.14
+                },
+                "mrr": {
+                  "tuning": 0.441,
+                  "new": 0.155
+                },
+                "false_certainty": {
+                  "tuning": 0.333,
+                  "new": 0.133
+                }
+              }
+            },
+            {
+              "id": "dense",
+              "name": "Meaning only",
+              "status": "no_gain",
+              "tag": "",
+              "desc": "Similar meaning (vectors). Close, but below the mix",
+              "metrics": {
+                "recall5": {
+                  "tuning": 0.76,
+                  "new": 0.76
+                },
+                "mrr": {
+                  "tuning": 0.667,
+                  "new": 0.683
+                },
+                "false_certainty": {
+                  "tuning": 0.185,
+                  "new": 0.067
+                }
+              }
+            },
+            {
+              "id": "hybrid",
+              "name": "Keywords + meaning",
+              "status": "winner",
+              "tag": "",
+              "desc": "Exact words + similar meaning",
+              "metrics": {
+                "recall5": {
+                  "tuning": 0.82,
+                  "new": 0.86
+                },
+                "mrr": {
+                  "tuning": 0.696,
+                  "new": 0.754
+                },
+                "false_certainty": {
+                  "tuning": 0.222,
+                  "new": 0.067
+                }
+              }
+            }
+          ],
+          "no_gain": []
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "label": "Evidence gate",
+      "optional": false,
+      "summary": "Before answering, the system checks how strong the best passages are. If they are too weak it says 'not enough evidence' instead of guessing.",
+      "note": "",
+      "decisions": [
+        {
+          "id": "gate",
+          "title": "Which thresholds?",
+          "type": "pick",
+          "columns": [
+            {
+              "key": "false_certainty",
+              "label": "false certainty"
+            },
+            {
+              "key": "recall5",
+              "label": "recall@5"
+            }
+          ],
+          "options": [
+            {
+              "id": "gate-old",
+              "name": "0.55 / 0.40",
+              "status": "replaced",
+              "tag": "",
+              "desc": "Old thresholds",
+              "metrics": {
+                "false_certainty": {
+                  "tuning": 0.41
+                },
+                "recall5": {
+                  "tuning": 0.74
+                }
+              }
+            },
+            {
+              "id": "gate-new",
+              "name": "0.50 / 0.35",
+              "status": "winner",
+              "tag": "",
+              "desc": "New thresholds",
+              "metrics": {
+                "false_certainty": {
+                  "tuning": 0.22
+                },
+                "recall5": {
+                  "tuning": 0.82
+                }
+              }
+            }
+          ],
+          "no_gain": [
+            "Combined rules: only trade-offs."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reranker",
+      "label": "Reranker",
+      "optional": true,
+      "summary": "The reranker reads the question and each passage together and re-orders them by how well they match. About 90 MB, about 430 ms per question.",
+      "note": "Ordering gain is mixed.",
+      "decisions": [
+        {
+          "id": "reranker",
+          "title": "Turn the reranker on?",
+          "type": "optional",
+          "columns": [
+            {
+              "key": "recall5",
+              "label": "recall@5"
+            },
+            {
+              "key": "mrr",
+              "label": "MRR"
+            },
+            {
+              "key": "hit1",
+              "label": "hit@1"
+            },
+            {
+              "key": "confident_recall",
+              "label": "confident recall"
+            }
+          ],
+          "options": [
+            {
+              "id": "no-rerank",
+              "name": "Without",
+              "status": "baseline",
+              "tag": "",
+              "desc": "Hybrid order as it is.",
+              "metrics": {
+                "recall5": {
+                  "tuning": 0.821,
+                  "new": 0.857
+                },
+                "mrr": {
+                  "tuning": 0.696,
+                  "new": 0.754
+                },
+                "hit1": {
+                  "tuning": 0.595,
+                  "new": 0.667
+                },
+                "confident_recall": {
+                  "tuning": 0.595,
+                  "new": 0.524
+                }
+              }
+            },
+            {
+              "id": "rerank",
+              "name": "With reranker",
+              "status": "kept",
+              "tag": "",
+              "desc": "Cross-encoder ms-marco-MiniLM-L-6-v2.",
+              "metrics": {
+                "recall5": {
+                  "tuning": 0.845,
+                  "new": 0.905
+                },
+                "mrr": {
+                  "tuning": 0.738,
+                  "new": 0.736
+                },
+                "hit1": {
+                  "tuning": 0.667,
+                  "new": 0.595
+                },
+                "confident_recall": {
+                  "tuning": 0.691,
+                  "new": 0.595
+                }
+              }
+            }
+          ],
+          "no_gain": []
+        }
+      ]
+    },
+    {
+      "id": "routing",
+      "label": "Video routing",
+      "optional": true,
+      "summary": "Idea: summarise each video first, ask the summaries, then search only inside the best videos. Three ways to find all the meetings that talk about a topic (20 cross-video questions).",
+      "note": "Not tested: other ways to summarise a video, like a text summary written by an LLM or the most representative pieces of each video. It may matter at hundreds of videos (not measured).",
+      "decisions": [
+        {
+          "id": "routing",
+          "title": "How to find the right meetings?",
+          "type": "optional",
+          "columns": [
+            {
+              "key": "cov_all",
+              "label": "right meetings found (all questions)"
+            },
+            {
+              "key": "cov_multi",
+              "label": "right meetings found (\"which meetings\")"
+            }
+          ],
+          "options": [
+            {
+              "id": "cv-a",
+              "name": "A: as today",
+              "status": "baseline",
+              "tag": "",
+              "desc": "Best passages from any video. No summaries.",
+              "metrics": {
+                "cov_all": {"value": 0.69},
+                "cov_multi": {"value": 0.54}
+              }
+            },
+            {
+              "id": "cv-aplus",
+              "name": "A+: max 2 per video",
+              "status": "kept",
+              "tag": "",
+              "desc": "Same list as A, at most 2 passages per video. No summaries. Not enabled yet.",
+              "metrics": {
+                "cov_all": {"value": 0.84},
+                "cov_multi": {"value": 0.88}
+              }
+            },
+            {
+              "id": "cv-b",
+              "name": "B: A+ and video summaries",
+              "status": "no_gain",
+              "tag": "",
+              "desc": "Also asks the summaries and searches inside the closest videos. Adds nothing over A+.",
+              "metrics": {
+                "cov_all": {"value": 0.81},
+                "cov_multi": {"value": 0.88}
+              }
+            }
+          ],
+          "no_gain": []
+        }
+      ]
+    }
+  ]
+}

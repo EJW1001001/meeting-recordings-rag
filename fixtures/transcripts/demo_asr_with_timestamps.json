@@ -1,0 +1,6 @@
+{"recording_id": "SYN-002", "title": "Customer onboarding walkthrough (synthetic)", "origin": "LOCAL_ASR", "language": "en",
+ "segments": [
+  {"start_ms": 0, "end_ms": 8000, "text": "Welcome to the onboarding walkthrough for new customers."},
+  {"start_ms": 8000, "end_ms": 19000, "text": "First we create the customer account and assign role permissions to each user."},
+  {"start_ms": 19000, "end_ms": 31000, "text": "Then we configure the invoice templates and confirm the payment terms with finance."},
+  {"start_ms": 31000, "end_ms": 42000, "text": "The main follow up is to verify tax identifiers before the first billing run."}]}

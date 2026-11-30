@@ -1,0 +1,22 @@
+# Versions the pilot was tested with (Python 3.12.10, Windows 11), locked 2026-10-28 after the first green runs (manual v2 s2.2).
+# Install: python -m pip install -r requirements.lock      (torch CPU build: pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cpu)
+requests==2.34.2
+python-dotenv==1.2.2
+PyYAML==6.0.3
+pytest==8.4.2
+faster-whisper==1.2.1
+ctranslate2==4.8.3
+imageio-ffmpeg==0.6.0
+av==19.0.2
+numpy==2.5.3
+sentence-transformers==5.7.0
+transformers==5.21.0
+tokenizers==0.23.3
+torch==2.14.0
+fastapi==0.140.0
+starlette==1.6.0
+pydantic==2.13.5
+uvicorn==0.51.0
+httpx==0.28.1
+psutil==7.2.2
+matplotlib==3.11.2

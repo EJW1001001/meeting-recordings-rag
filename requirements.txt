@@ -1,0 +1,15 @@
+requests
+python-dotenv
+pyyaml
+pytest
+# ASR fallback + lab (pilot specification §9)
+faster-whisper>=1.2
+imageio-ffmpeg>=0.5     # audio decoder when Windows blocks PyAV
+numpy
+# ASR lab only (apps/)
+fastapi
+uvicorn
+psutil
+matplotlib
+sentence-transformers   # embeddings (RAG R1); first use downloads the model (MiniLM ~90 MB)
+pinecone>=5,<9          # OPTIONAL hosted vector store (VECTOR_BACKEND=pinecone); synthetic data only unless approved

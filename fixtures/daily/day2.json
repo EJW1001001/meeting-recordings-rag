@@ -1,0 +1,16 @@
+{
+  "recordings": [
+    {
+      "recordingId": "DUMMY-REC-004",
+      "meetingKey": "dummy-mk-004",
+      "startTimeinMs": 1790345600000,
+      "duration": 1800000,
+      "isTranscriptGenerated": true,
+      "isTranscriptionEnabled": true,
+      "isSummaryGenerated": false
+    }
+  ],
+  "transcripts": {
+    "DUMMY-REC-004": "Synthetic sentence 1 about product roadmap priorities for the next release; the team agrees on owner 1 and a due date. Synthetic sentence 2 about product roadmap priorities for the next release; the team agrees on owner 2 and a due date. Synthetic sentence 3 about product roadmap priorities for the next release; the team agrees on owner 3 and a due date. Synthetic sentence 4 about product roadmap priorities for the next release; the team agrees on owner 4 and a due date. Synthetic sentence 5 about product roadmap priorities for the next release; the team agrees on owner 5 and a due date. Synthetic sentence 6 about product roadmap priorities for the next release; the team agrees on owner 6 and a due date. Synthetic sentence 7 about product roadmap priorities for the next release; the team agrees on owner 7 and a due date. Synthetic sentence 8 about product roadmap priorities for the next release; the team agrees on owner 8 and a due date. Synthetic sentence 9 about product roadmap priorities for the next release; the team agrees on owner 9 and a due date. Synthetic sentence 10 about product roadmap priorities for the next release; the team agrees on owner 10 and a due date. Synthetic sentence 11 about product roadmap priorities for the next release; the team agrees on owner 11 and a due date. Synthetic sentence 12 about product roadmap priorities for the next release; the team agrees on owner 12 and a due date."
+  }
+}

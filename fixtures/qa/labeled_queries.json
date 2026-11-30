@@ -1,0 +1,17 @@
+[
+  {"query": "What margin floor was agreed?",
+   "relevant": [{"recording_id": "SYN-001", "contains": "margin floor of twenty percent"}], "expect_abstain": false},
+  {"query": "Which role permissions were discussed?",
+   "relevant": [{"recording_id": "SYN-001", "contains": "role permissions"},
+                {"recording_id": "SYN-002", "contains": "role permissions"}], "expect_abstain": false},
+  {"query": "tax identifiers before billing",
+   "relevant": [{"recording_id": "SYN-002", "contains": "verify tax identifiers"}], "expect_abstain": false},
+  {"query": "What was agreed about support refunds?",
+   "relevant": [{"recording_id": "SYN-003", "contains": "five business days"}], "expect_abstain": false},
+  {"query": "pilot transcript generative answers",
+   "relevant": [{"recording_id": "SYN-001", "contains": "postpone any generative answers"}], "expect_abstain": false},
+  {"query": "customer onboarding",
+   "relevant": [{"recording_id": "SYN-002", "contains": "onboarding walkthrough"}], "expect_abstain": false},
+  {"query": "What was the policy on the vacation budget?", "relevant": [], "expect_abstain": true},
+  {"query": "Which unmentioned budget was approved?", "relevant": [], "expect_abstain": true}
+]

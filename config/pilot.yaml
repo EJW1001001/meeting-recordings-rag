@@ -1,0 +1,39 @@
+# Pilot caps and policies (pilot specification §5). Operator-adjustable values are marked.
+# Secrets and endpoints are NOT here: they come from environment variables (.env, see docs/DEVELOPER_RUNBOOK.md).
+pilot:
+  inventory_limit: 15
+  selection: first_distinct_in_api_response_order
+  mode: approved_only            # legacy key; WP3 retired the per-recording allowlist, content-use consent still applies
+  max_single_video_mib: 512      # operator-adjustable; refuse larger
+  max_total_download_mib: 2048   # operator-adjustable; require disk headroom
+  download_request_mib: 4        # gateway hard max per video range, never exceed
+  size_probe_bytes: 1024         # Range probe that reveals the total via Content-Range
+  network_buffer_kib: 64
+  parallel_downloads: 1          # initial low-pressure pilot
+  retry_limit: 3
+  native_transcript_first: true
+  asr_if_native_unavailable: true
+  asr_model: small               # tune after measuring accuracy/speed (see reports/asr_benchmark)
+  asr_device: cpu
+  asr_compute_type: int8
+  chunk_words: 350
+  overlap_words: 60
+  top_k: 5
+  retrieval: sqlite_fts5
+  external_llm_enabled: false
+  transcript_missing_http: 404       # observed live 2026-10-28 (3 of 3: flag false + media resolves -> 404 NOT_FOUND). Only counts together with flag 0, plain not-found and resolvable media
+
+# Gateway JSON mapping, verified 2026-10-27 from a live shape-only read of GET /v1/recordings (first item's keys).
+# NONE = field verified absent from the item (inventory stores null). UNKNOWN = not yet verified (blocks inventory).
+gateway_mapping:
+  recordings_list_field: recordings
+  recording_id_field: recordingId      # only id present; do NOT use meetingKey (many occurrences share one)
+  meeting_key_field: meetingKey
+  title_field: NONE                     # not in recordings; meetings[].topic via meetingKey when unambiguous
+  start_time_field: startTimeinMs       # epoch milliseconds
+  duration_field: duration
+  transcript_flag_field: isTranscriptGenerated
+  transcription_enabled_field: isTranscriptionEnabled
+  summary_flag_field: isSummaryGenerated
+  size_label_field: NONE                # sizes only via Content-Range of a media probe
+  has_more_field: NONE                  # response has only `recordings` and `count`; no pagination parameters exist

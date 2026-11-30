@@ -1,0 +1,21 @@
+.env
+.env.*
+!.env.example
+.private_data/
+*.jwt
+*.mp4.part
+*.db
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+__pycache__/
+.pytest_cache/
+.venv/
+# lab media (fixtures/asr_eval/*.mp4|wav are small synthetic files and ARE tracked)
+fixtures/transcripts/private_*
+bronze/
+quarantine/
+*.chunk
+*.jsonl
+*.jsonl.manifest.json
+logs/

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recording Memory Studio</title>
+<link rel="stylesheet" href="css/lab.css">
+</head>
+<body>
+<header>
+  <h1>Recording <span>Memory</span> Studio</h1>
+  <span class="tag">Listening model</span><select id="wm"></select>
+  <span class="tag">Summary model</span><select id="lm"></select>
+  <span class="tag">Embedding model</span><select id="em" title="Model that turns text into numbers (the vectors). Each model keeps its own index."></select>
+  <button id="go" class="big" disabled>▶ Process it</button>
+  <span class="sp"></span>
+  <button id="reset" class="danger">Clear all</button>
+</header>
+<div class="views"><button class="vtab on" data-view="process">1 · Process</button><button class="vtab" data-view="compare">2 · Compare</button><button class="vtab" data-view="flow" id="tab-flow">3 · Flow</button><button class="vtab" data-view="pilot" id="tab-pilot">4 · Pilot recording</button><button class="vtab" data-view="exp" id="tab-exp">5 · Experiments</button></div>
+<main>
+  <div class="box lib" id="library">
+    <div class="libtop"><b>Library</b><span class="tag" id="libsum">Files you add stay stored on this computer until you remove them.</span><span class="sp"></span>
+      <label class="file" for="file">+ Add another file</label></div>
+    <div class="libl" id="libl"><div class="note" style="padding:10px 14px">Nothing stored yet. Add a recording to start.</div></div>
+  </div>
+<div id="v-process">
+  <div class="stage">
+    <div class="box">
+      <div class="player">
+        <video id="video" controls playsinline></video>
+        <div class="empty" id="empty"><b>Drop a recording here</b><span>or record your voice. Everything stays on this computer.</span></div>
+      </div>
+      <canvas id="tl" height="128"></canvas>
+      <div class="controls">
+        <label class="file" for="file">+ Add a file</label><input id="file" type="file" accept="audio/*,video/*" hidden>
+        <button class="ghost" id="rec">● Record voice</button><span class="tag" id="recinfo"></span>
+        <span class="sp"></span><span class="tag" id="dir"></span>
+      </div>
+    </div>
+    <div class="box">
+      <div class="journey">
+        <div class="phase" id="p-listen" data-lens="said"><h3><span class="dot"></span>Listening</h3><p id="pt-listen">Speech turns into words</p><div class="bar"><i></i></div></div>
+        <div class="phase" id="p-think" data-lens="gist"><h3><span class="dot"></span>Understanding</h3><p id="pt-think">Words become ideas and a summary</p><div class="bar"><i></i></div></div>
+        <div class="phase" id="p-remember" data-lens="memory"><h3><span class="dot"></span>Remembering</h3><p id="pt-remember">Ideas become fingerprints, then are stored</p><div class="bar"><i></i></div></div>
+      </div>
+      <div class="tabs">
+        <button class="tab on" data-lens="said">What was said</button>
+        <button class="tab" data-lens="gist">What it's about</button>
+        <button class="tab" data-lens="memory">Memory map</button>
+        <button class="tab" data-lens="db">Where it lives</button>
+      </div>
+      <div class="lens" id="l-said"><div class="note">The words will appear here, synchronized with the video. Click any line to jump there.</div></div>
+      <div class="lens hide gist" id="l-gist"><div class="note">A local AI model writes the gist after the words are ready.</div></div>
+      <div class="lens hide" id="l-memory">
+        <div id="mapctl" class="vctl"></div><canvas id="map"></canvas><div id="mapvar" class="note"></div>
+        <div class="mapnote"><canvas id="glyph" width="240" height="240"></canvas><div id="mapinfo" class="note">Each dot is a piece of the conversation placed by its meaning: close dots talk about similar things (in 3-D, drag to rotate; nearer dots look bigger). Click a dot to hear it. The ring is that piece's fingerprint (one number per dimension).</div></div>
+      </div>
+      <div class="lens hide" id="l-db"><div class="note">After processing you will see the two stores: words in one drawer, numbers in the other, tied by the same id.</div></div>
+    </div>
+  </div>
+
+  <div class="runs" id="runs"></div>
+
+  <div class="ask hide" id="askbox">
+    <div class="askbar"><input type="text" id="q" placeholder="Ask your recordings something..." disabled>
+      <select id="mode" title="How the passages are searched"><option value="hybrid">Hybrid (keywords + meaning)</option><option value="dense">Meaning only</option><option value="keyword">Keywords only</option></select>
+      <select id="scope"><option value="all">All files</option><option value="this">Only the open file</option></select>
+      <button id="askgo" disabled>Ask</button></div>
+    <div class="reply hide" id="reply">
+      <div class="replytop"><span class="chip" id="verdict"></span><span class="sim" id="sim"></span></div>
+      <div class="answertext" id="answertext" aria-live="polite"></div>
+      <div class="aboutline" id="aboutline"></div>
+      <div class="gline" id="gline"></div>
+      <div class="based" id="based"><span class="tag">Based on:</span><span class="bchips" id="bchips"></span></div>
+      <div class="chipopen" id="chipopen"></div>
+      <details class="howfound" id="howfound"><summary>Show how it was found</summary>
+        <div class="how" id="how"></div>
+        <div class="how3 hide" id="how3"></div>
+        <div class="srcs"><span class="tag">Where it comes from (click to play):</span><div class="answers" id="answers"></div></div>
+      </details>
+    </div>
+  </div>
+</div>
+<div id="v-compare" class="hide">
+  <div class="box pad" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px"><b>Compare files</b>
+    <span class="note" style="margin:0">Tick two or more remembered files in the Library above, then compare. Only files that finished "Remembering" can be ticked.</span>
+    <span class="sp"></span><span class="tag" id="cmpsel"></span><button id="cmpgo" disabled>Compare selected</button></div>
+  <div class="note" id="cmphint">Nothing compared yet.</div>
+  <div id="cmpres" class="hide">
+    <div id="cmpbanner" class="banner"></div>
+    <div class="stagec">
+      <div class="box pad"><div id="cmplegend" class="legend"></div><div id="cmapctl" class="vctl"></div><canvas id="cmap"></canvas><div id="cmapvar" class="note"></div><div id="cmapinfo" class="note">Each dot is one idea, coloured by file (drag to rotate in 3-D). A line joins two ideas from different files that are close in meaning (provisional threshold). Click a dot to read it.</div></div>
+      <div class="box pad"><h4>Files</h4><div id="cmpcards"></div><h4>Overlap</h4><div id="cmpover"></div><h4>Words in common</h4><div id="cmpkw"></div></div>
+    </div>
+    <div class="box pad"><h4>Closest ideas across files</h4><div id="cmppairs"></div></div>
+  </div>
+</div>
+<div id="v-flow" class="hide">
+  <div class="box pad"><b>How the data flows</b>
+    <div class="note" style="margin-top:4px">Architecture only: this page reads no recording data, only the name of the active embedding model. Hover or focus a box for details.</div>
+    <div class="flowkey"><span style="--k:var(--ok)">Runs in this Visual Lab (on files you upload)</span><span style="--k:var(--accent)">Partly in the Lab</span><span style="--k:var(--warn)">Only the real pipeline runs this</span></div>
+    <div class="playbar"><button id="pa-play" aria-label="Play all boxes in order">Play all</button><button id="pa-pause" class="ghost" aria-label="Pause or resume Play all" disabled>Pause</button><button id="pa-stop" class="ghost" aria-label="Stop Play all" disabled>Stop</button><span class="tag">Click any box to play just that box (or focus it and press Enter or Space). Play all goes A, B, 1 to 9 in place.</span></div>
+<div class="tl" id="flowtl">
+<div class="fb real step out" tabindex="0" id="stA" data-step="A" data-note="Platform Meeting holds the recordings: the video and Platform&#x27;s own transcript." data-cap="Platform Meeting keeps every recording as a video and, sometimes, its own transcript. This is the source; we only read from it."><span class="num" aria-hidden="true">A</span><span class="where">Platform</span><b>Platform Meeting</b>Recordings: video + Platform's own transcript.
+<div class="pic"><svg viewBox="0 0 230 84" role="img" aria-label="Many recorded videos"><g class="s-line">
+          <g><rect class="s-panel" x="6" y="6" width="64" height="34" rx="4"/><circle class="s-acc" cx="38" cy="23" r="9"/><path class="s-white" d="M35 18l8 5-8 5z"/></g>
+          <g><rect class="s-panel" x="83" y="6" width="64" height="34" rx="4"/><circle class="s-acc" cx="115" cy="23" r="9"/><path class="s-white" d="M112 18l8 5-8 5z"/></g>
+          <g><rect class="s-panel" x="160" y="6" width="64" height="34" rx="4"/><circle class="s-acc" cx="192" cy="23" r="9"/><path class="s-white" d="M189 18l8 5-8 5z"/></g>
+          <g><rect class="s-panel" x="6" y="46" width="64" height="32" rx="4"/><circle class="s-acc" cx="38" cy="62" r="8"/><path class="s-white" d="M35 57l7 5-7 5z"/></g>
+          <g><rect class="s-panel" x="83" y="46" width="64" height="32" rx="4"/><circle class="s-acc" cx="115" cy="62" r="8"/><path class="s-white" d="M112 57l7 5-7 5z"/></g>
+          <g><rect class="s-panel" x="160" y="46" width="64" height="32" rx="4"/><circle class="s-acc" cx="192" cy="62" r="8"/><path class="s-white" d="M189 57l7 5-7 5z"/></g>
+        </g></svg></div><p class="bcap" role="status" aria-live="polite"></p></div>
+<div class="conn out" aria-hidden="true" data-from="A" data-to="B"></div>
+<div class="fb real step out" tabindex="0" id="stB" data-step="B" data-note="Read-only gateway. Access is an OAuth token. Routes: GET /v1/recordings, GET /v1/recordings/{id}/video (HTTP Range, at most 4 MiB per request), GET /v1/recordings/{id}/transcript. Some recordings answer 502 or 404 intermittently." data-cap="All requests go through the Meeting Gateway, the only gate in the wall. An OAuth token opens it, so we never query Platform directly."><span class="num" aria-hidden="true">B</span><span class="where">Meeting Gateway</span><b>Meeting Gateway</b>OAuth token<small>GET /v1/recordings<br>GET /v1/recordings/{id}/video (Range, max 4 MiB per request)<br>GET /v1/recordings/{id}/transcript</small><small>Intermittent 502 / 404 for some recordings</small>
+<div class="pic"><svg viewBox="0 0 300 120" role="img" aria-label="A wall with one narrow authorised gate">
+          <g class="s-line">
+            <path d="M8 22h58M8 60h58M8 98h58" stroke-dasharray="5 4"/><path d="M66 14v16M66 52v16M66 90v16" />
+            <path class="s-bad" d="M58 17l8 8M66 17l-8 8M58 55l8 8M66 55l-8 8"/>
+          </g>
+          <g class="s-wall"><rect x="100" y="4" width="46" height="46"/><rect x="100" y="72" width="46" height="46"/>
+            <path d="M100 19h46M100 34h46M100 87h46M100 102h46M115 4v15M131 19v15M115 34v16M131 87v15M115 72v15M115 102v16"/></g>
+          <rect class="s-gate" x="100" y="50" width="46" height="22" rx="3"/>
+          <path class="s-ok-l" d="M8 61h130M138 61l-8-5M138 61l-8 5"/>
+          <path class="s-ok-l" d="M146 61h90M236 61l-8-5M236 61l-8 5"/>
+          <rect class="s-token" x="244" y="46" width="48" height="30" rx="8"/><text class="s-t" x="268" y="65" text-anchor="middle">token</text>
+          <text class="s-t" x="123" y="116" text-anchor="middle">wall</text>
+        </svg><p class="cap">The wall stops us from querying Platform directly. Only the narrow authorised gate (OAuth token) lets requests through.</p></div><p class="bcap" role="status" aria-live="polite"></p></div>
+<div class="conn out" aria-hidden="true" data-from="B" data-to="program"></div>
+<div class="prog"><b>Gateway Pilot</b><span class="where in">Gateway Pilot: steps 1 to 9 all run inside this box</span>
+<div class="steps">
+<div class="fb real step" tabindex="0" id="st1" data-step="1" data-note="Freezes the list of recordings to work on and keeps it in a SQLite manifest, so every later stage is repeatable." data-cap="The recording is added to a frozen list (a SQLite manifest). Freezing the list makes every later step repeatable on exactly the same recordings."><span class="num" aria-hidden="true">1</span><span class="where">Gateway Pilot</span><b>1 &middot; Inventory</b>Freeze list, SQLite manifest
+<div class="scnw"><svg class="scn" id="sc1" viewBox="0 0 560 170" role="img" aria-label="A recording card enters the frozen list and gets a tick"><text class="s-t" x="60" y="18">Recording</text><text class="s-t" x="360" y="18">Frozen list (manifest)</text>
+          <g class="s-line"><rect class="s-panel" x="330" y="26" width="200" height="130" rx="8"/><path d="M330 56h200M330 86h200M330 116h200"/></g>
+          <g class="s-bar"><rect x="346" y="38" width="80" height="7" rx="3"/><rect x="346" y="68" width="100" height="7" rx="3"/><rect x="346" y="98" width="70" height="7" rx="3"/></g>
+          <g class="a-mv1"><rect class="s-panel s-line" x="40" y="116" width="100" height="32" rx="6"/><circle class="s-acc" cx="62" cy="132" r="9"/><path class="s-white" d="M59 127l8 5-8 5z"/><rect class="s-barf" x="78" y="128" width="50" height="7" rx="3"/></g>
+          <path class="s-okp a-fade" d="M498 32l7 7 14-16"/></svg></div><p class="bcap" role="status" aria-live="polite"></p></div>
+<div class="conn" aria-hidden="true" data-from="1" data-to="2"></div>
+<div class="fb real step" tabindex="0" id="st2" data-step="2" data-note="A 1 KiB probe checks the size, then the video comes in 4 MiB ranges. Downloads resume after a stop, are verified with SHA-256 and retry patiently on 502." data-cap="A tiny probe checks the size, then the video arrives in 4 MiB blocks that are joined and checked. The gateway allows only 4 MiB per request, and blocks let a stopped download resume."><span class="num" aria-hidden="true">2</span><span class="where">Gateway Pilot</span><b>2 &middot; Probe + download</b>1 KiB size probe, 4 MiB ranges, resume, SHA-256, patient retry on 502
+<div class="scnw"><svg class="scn" id="sc2" viewBox="0 0 560 170" role="img" aria-label="The video splits into 4 MiB blocks that fill the progress bar"><text class="s-t" x="20" y="18">Video cut into 4 MiB blocks (range requests)</text>
+          <g class="blk"><rect x="20" y="30" width="80" height="28" rx="4"/><rect x="104" y="30" width="80" height="28" rx="4"/><rect x="188" y="30" width="80" height="28" rx="4"/><rect x="272" y="30" width="80" height="28" rx="4"/><rect x="356" y="30" width="80" height="28" rx="4"/><rect x="440" y="30" width="80" height="28" rx="4"/></g>
+          <text class="s-t" x="20" y="86">Downloaded file (joined, SHA-256 checked)</text>
+          <g class="s-line"><rect class="s-panel" x="20" y="96" width="500" height="22" rx="4"/></g>
+          <g class="fillb"><rect x="22" y="98" width="81" height="18"/><rect x="105" y="98" width="81" height="18"/><rect x="188" y="98" width="81" height="18"/><rect x="271" y="98" width="81" height="18"/><rect x="354" y="98" width="81" height="18"/><rect x="437" y="98" width="81" height="18"/></g>
+          <text class="s-t" x="20" y="148">A stop? It resumes from the last block. A 502? It retries patiently.</text></svg></div><p class="bcap" role="status" aria-live="polite"></p></div>
+<div class="conn" aria-hidden="true" data-from="2" data-to="3"></div>
+<div class="fb partly step" tabindex="0" id="st3" data-step="3" data-note="The pilot uses Platform&#x27;s native transcript. Local Whisper runs only when the transcript is missing AND the audio is not silent. The Lab has no native transcript: it runs only the Whisper step, on the file you upload. Silent audio is detected when Whisper's voice detection finds no speech (status ASR_NOT_ELIGIBLE, no text invented); a cheap level check before Whisper is optional and not built." data-cap="If Platform already has a transcript we use it. If not, the sound becomes audio and local Whisper writes the text. Silent audio is skipped: Whisper's voice detection finds no speech (ASR_NOT_ELIGIBLE, no text invented)."><span class="num" aria-hidden="true">3</span><span class="where">Gateway Pilot</span><b>3 &middot; Transcript</b>Platform's native transcript, or local Whisper only if missing AND the audio is not silent<small>The Lab runs only the Whisper part.</small>
+<label class="tag">Case <select id="wk-path" aria-label="Transcript case shown in step 3"><option value="platform">Platform transcript exists</option><option value="whisper" selected>No transcript: local Whisper</option><option value="silent">Silent audio: skipped (ASR_NOT_ELIGIBLE)</option></select></label>
+<div class="scnw"><svg class="scn" id="sc3" viewBox="0 0 560 170" role="img" aria-label="Waveform turns into text lines, depending on the case"><text class="s-t" x="20" y="18">Video sound becomes audio</text>
+          <g class="wave"><rect x="20" y="46" width="4" height="20"/><rect x="30" y="38" width="4" height="36"/><rect x="40" y="30" width="4" height="52"/><rect x="50" y="42" width="4" height="28"/><rect x="60" y="34" width="4" height="44"/><rect x="70" y="26" width="4" height="60"/><rect x="80" y="40" width="4" height="32"/><rect x="90" y="32" width="4" height="48"/><rect x="100" y="44" width="4" height="24"/><rect x="110" y="36" width="4" height="40"/><rect x="120" y="48" width="4" height="16"/></g>
+          <g class="flat"><rect x="20" y="55" width="104" height="2"/></g>
+          <path class="s-line" d="M140 56h60"/><path class="s-arrow" d="M200 50l8 6-8 6z"/>
+          <g class="p-platform"><text class="s-t" x="20" y="116">Platform transcript exists? YES: use Platform's text (no audio work)</text></g>
+          <g class="p-whisper"><text class="s-t" x="150" y="46">Local Whisper</text><text class="s-t" x="20" y="116">Platform transcript exists? NO. Audio has speech? YES.</text></g>
+          <g class="p-silent"><rect class="s-skip" x="214" y="34" width="200" height="44" rx="6"/><text class="s-warnt s-t" x="314" y="53" text-anchor="middle">skipped: silent audio</text><text class="s-warnt s-t" x="314" y="68" text-anchor="middle">Whisper finds no speech</text><text class="s-t" x="20" y="116">Audio has speech? NO: nothing to write.</text></g>
+          <g class="s-bar p-text txt"><rect x="214" y="32" width="300" height="8" rx="4"/><rect x="214" y="50" width="260" height="8" rx="4"/><rect x="214" y="68" width="290" height="8" rx="4"/><rect x="214" y="86" width="180" height="8" rx="4"/></g></svg></div>
+<div class="pic twin"><svg class="dec" viewBox="0 0 470 236" role="img" aria-label="Decision: Platform transcript exists? yes uses Platform's text. No: Audio has speech? yes local Whisper writes the text, no skipped (Whisper finds no speech, ASR_NOT_ELIGIBLE) ">
+                <g class="s-line">
+                  <path class="s-diam" d="M10 34l85-26 85 26-85 26z"/>
+                  <path class="s-diam" d="M10 124l85-26 85 26-85 26z"/>
+                  <path d="M95 60v38"/><path d="M180 34h70"/><path d="M180 124h70"/>
+                  <rect class="s-ok-b" x="252" y="16" width="130" height="36" rx="6"/>
+                  <rect class="s-acc-b" x="252" y="106" width="130" height="36" rx="6"/>
+                  <path d="M382 34h40v176"/><path d="M382 124h40"/>
+                  <path class="s-dash" d="M95 150v30"/>
+                  <rect class="s-skip" x="14" y="182" width="162" height="40" rx="6"/>
+                </g>
+                <path class="s-arrow" d="M91 92l4 6 4-6zM246 30l6 4-6 4zM246 120l6 4-6 4zM418 202l4 8 4-8zM91 174l4 6 4-6z"/>
+                <g class="s-t" text-anchor="middle"><text x="95" y="38">Platform transcript exists?</text><text x="95" y="128">Audio has speech?</text>
+                  <text x="317" y="38">Use Platform's text</text><text x="317" y="128">Local Whisper writes text</text>
+                  <text class="s-warnt" x="95" y="199">Skipped: silent audio</text><text class="s-warnt" x="95" y="214">Whisper finds no speech</text>
+                  <text x="215" y="28">YES</text><text x="215" y="118">YES</text><text x="112" y="80" text-anchor="start">NO</text><text x="112" y="168" text-anchor="start">NO</text>
+                  <text x="422" y="226" text-anchor="end">text to 4 Chunking</text></g>
+              </svg><div class="typing" role="img" aria-label="Text being typed"><i style="--w:92%;--d:0s"></i><i style="--w:78%;--d:.8s"></i><i style="--w:86%;--d:1.6s"></i><i style="--w:54%;--d:2.4s"></i><span class="cursor"></span></div></div><div class="cap">Silent audio: Whisper's voice detection finds no speech, so the recording is ASR_NOT_ELIGIBLE and no text is invented. A cheap level check before Whisper is optional and not built.</div><p class="bcap" role="status" aria-live="polite"></p></div>
+<div class="conn" aria-hidden="true" data-from="3" data-to="4"></div>
+<div class="fb lab step" tabindex="0" id="st4" data-step="4" data-note="The transcript is cut into pieces sized by the embedding model&#x27;s own tokenizer, so a piece never exceeds what the model can read. Different models can cut at different places." data-cap="The text lines are cut into pieces sized by the model&#x27;s own tokenizer. A piece must never be longer than the model can read."><span class="num" aria-hidden="true">4</span><span class="where">Gateway Pilot</span><b>4 &middot; Chunking</b>Token-aware pieces
+<div class="scnw"><svg class="scn" id="sc4" viewBox="0 0 560 170" role="img" aria-label="Text lines split into coloured pieces"><text class="s-t" x="20" y="18">Text lines are cut into pieces that fit the model</text>
+          <g class="pcs"><rect class="c1" x="20" y="34" width="150" height="14" rx="4"/><rect class="c2" x="176" y="34" width="120" height="14" rx="4"/><rect class="c3" x="302" y="34" width="160" height="14" rx="4"/>
+            <rect class="c3" x="20" y="60" width="110" height="14" rx="4"/><rect class="c1" x="136" y="60" width="170" height="14" rx="4"/><rect class="c4" x="312" y="60" width="140" height="14" rx="4"/>
+            <rect class="c2" x="20" y="86" width="180" height="14" rx="4"/><rect class="c4" x="206" y="86" width="130" height="14" rx="4"/></g>
+          <text class="s-t" x="20" y="140">Each colour is one piece. Pieces never exceed what the model can read.</text></svg></div><p class="bcap" role="status" aria-live="polite"></p></div>
+<div class="conn" aria-hidden="true" data-from="4" data-to="5"></div>
+<div class="fb lab step" tabindex="0" id="st5" data-step="5" data-note="Turns every piece into a vector. This box shows the embedding model that is active right now; change it with the Embedding model picker at the top. The vectors go into the vector index in step 6." data-cap="Every piece becomes a row of numbers that captures its meaning. Pieces with similar meaning get similar numbers."><span class="num" aria-hidden="true">5</span><span class="where">Gateway Pilot</span><b>5 &middot; Embeddings</b><span id="flow-emb">Active model: loading...</span><small>Each model keeps its own index.</small>
+<div class="scnw"><svg class="scn" id="sc5" viewBox="0 0 560 170" role="img" aria-label="Each piece becomes a row of numbers"><text class="s-t" x="20" y="18">Each piece becomes a row of numbers (a vector)</text>
+          <g class="pcs"><rect class="c1" x="20" y="34" width="110" height="16" rx="4"/><rect class="c2" x="20" y="64" width="110" height="16" rx="4"/><rect class="c3" x="20" y="94" width="110" height="16" rx="4"/></g>
+          <path class="s-line" d="M136 42h40M136 72h40M136 102h40"/><g class="s-arrow"><path d="M176 37l8 5-8 5zM176 67l8 5-8 5zM176 97l8 5-8 5z"/></g>
+          <g class="nums s-t"><text x="196" y="46">0.12  -0.40  0.88  0.03 ...</text><text x="196" y="76">-0.55  0.21  0.07  0.64 ...</text><text x="196" y="106">0.33  0.90  -0.18  -0.02 ...</text></g>
+          <circle class="c1d" cx="470" cy="42" r="6"/><circle class="c2d" cx="486" cy="72" r="6"/><circle class="c3d" cx="462" cy="102" r="6"/>
+          <text class="s-t" id="wk-model" x="20" y="144">Model: loading...</text></svg></div><p class="bcap" role="status" aria-live="polite"></p></div>
+<div class="conn" aria-hidden="true" data-from="5" data-to="6"></div>
+<div class="fb lab step" tabindex="0" id="st6" data-step="6" data-note="Two indexes: a vector index (SQLite + numpy, one file per embedding model) filled by the embeddings, and a keyword index (BM25) over the same pieces." data-cap="The vectors go into the vector index and the words into the keyword index. Two indexes, because meaning and exact words find different things."><span class="num" aria-hidden="true">6</span><span class="where">Gateway Pilot</span><b>6 &middot; Indexes</b>Vector index (SQLite + numpy) and keyword index (BM25)
+<div class="scnw"><svg class="scn" id="sc6" viewBox="0 0 560 170" role="img" aria-label="Dots go into the vector index and words into the keyword index"><text class="s-t" x="20" y="18">Vector index (meaning)</text><text class="s-t" x="310" y="18">Keyword index (BM25, words)</text>
+          <g class="s-line"><rect class="s-panel" x="20" y="26" width="230" height="120" rx="8"/><rect class="s-panel" x="310" y="26" width="230" height="120" rx="8"/></g>
+          <g class="dots"><circle class="c1d" cx="70" cy="60" r="7"/><circle class="c2d" cx="150" cy="95" r="7"/><circle class="c3d" cx="100" cy="120" r="7"/><circle class="c4d" cx="200" cy="50" r="7"/><circle class="c1d" cx="190" cy="125" r="7"/></g>
+          <g class="words s-bar"><rect x="326" y="40" width="40" height="10" rx="5"/><rect x="372" y="40" width="70" height="10" rx="5"/><rect x="326" y="62" width="64" height="10" rx="5"/><rect x="396" y="62" width="36" height="10" rx="5"/><rect x="326" y="84" width="80" height="10" rx="5"/><rect x="412" y="84" width="50" height="10" rx="5"/><rect x="326" y="106" width="48" height="10" rx="5"/><rect x="380" y="106" width="76" height="10" rx="5"/></g></svg></div><p class="bcap" role="status" aria-live="polite"></p></div>
+<div class="conn" aria-hidden="true" data-from="6" data-to="7"></div>
+<div class="fb lab step" tabindex="0" id="st7" data-step="7" data-note="Dense and BM25 lists are fused with reciprocal-rank fusion (RRF). The best vector similarity decides the evidence status: found, partial or insufficient." data-cap="A question runs on both lists, RRF merges them into one ranked list, and a status says found, partial or insufficient evidence. The status stops the system from answering without proof."><span class="num" aria-hidden="true">7</span><span class="where">Gateway Pilot</span><b>7 &middot; Hybrid search</b>BM25 + dense fused with RRF; evidence status: found / partial / insufficient
+<div class="scnw"><svg class="scn" id="sc7" viewBox="0 0 560 170" role="img" aria-label="A question, two lanes, RRF merge and a status chip"><text class="s-t" x="20" y="18">A question arrives</text><rect class="s-panel s-line" x="20" y="26" width="150" height="22" rx="11"/><g class="s-bar"><rect x="34" y="34" width="100" height="7" rx="3"/></g>
+          <path class="s-line" d="M90 48v14M90 62l-40 20M90 62l-40 60"/>
+          <text class="s-t" x="20" y="78">Keyword list</text><text class="s-t" x="20" y="136">Meaning list</text>
+          <g class="lane"><rect class="c1" x="110" y="68" width="100" height="10" rx="4"/><rect class="c2" x="110" y="84" width="70" height="10" rx="4"/><rect class="c3" x="110" y="104" width="80" height="10" rx="4"/><rect class="c1" x="110" y="120" width="110" height="10" rx="4"/></g>
+          <path class="s-line" d="M230 100h40"/><circle class="s-acc-b2" cx="296" cy="100" r="24"/><text class="s-t s-w" x="296" y="104" text-anchor="middle" style="fill:#fff">RRF</text>
+          <path class="s-line" d="M320 100h40"/>
+          <g class="mrg"><rect class="c1" x="366" y="64" width="90" height="16" rx="4"/><rect class="c3" x="366" y="86" width="90" height="16" rx="4"/><rect class="c2" x="366" y="108" width="90" height="16" rx="4"/></g>
+          <g class="chipg"><rect x="366" y="134" width="64" height="22" rx="11"/><text x="398" y="149" text-anchor="middle">found</text></g></svg></div><p class="bcap" role="status" aria-live="polite"></p></div>
+<div class="conn" aria-hidden="true" data-from="7" data-to="8"></div>
+<div class="fb lab step" tabindex="0" id="st8" data-step="8" data-note="A local model (Qwen through Ollama) writes summaries and short answers. Every name and number in the text is checked against the source passages (grounding check)." data-cap="The best pieces feed a summary card. Every name and number is checked against the source pieces (grounding check) before the answer is trusted."><span class="num" aria-hidden="true">8</span><span class="where">Local LLM</span><b>8 &middot; Local LLM (Qwen via Ollama)</b>Summaries / answers with a grounding check
+<div class="scnw"><svg class="scn" id="sc8" viewBox="0 0 560 170" role="img" aria-label="Pieces feed a summary card with a grounding check tick"><text class="s-t" x="20" y="18">Best pieces feed the local model</text>
+          <g class="pcs"><rect class="c1" x="20" y="40" width="100" height="16" rx="4"/><rect class="c3" x="20" y="66" width="100" height="16" rx="4"/><rect class="c2" x="20" y="92" width="100" height="16" rx="4"/></g>
+          <path class="s-line" d="M126 74h60"/><path class="s-arrow" d="M186 68l8 6-8 6z"/>
+          <rect class="s-panel s-line" x="200" y="26" width="220" height="120" rx="10"/>
+          <g class="s-bar"><rect x="216" y="40" width="90" height="9" rx="4"/><rect x="216" y="62" width="180" height="7" rx="3"/><rect x="216" y="78" width="160" height="7" rx="3"/><rect x="216" y="94" width="170" height="7" rx="3"/><rect x="216" y="110" width="110" height="7" rx="3"/></g>
+          <g class="tickg"><circle class="s-tickc" cx="476" cy="70" r="26"/><path class="s-tick" d="M464 70l8 8 16-17"/><text class="s-t" x="476" y="116" text-anchor="middle">grounding</text><text class="s-t" x="476" y="130" text-anchor="middle">check</text></g></svg></div><p class="bcap" role="status" aria-live="polite"></p></div>
+<div class="conn" aria-hidden="true" data-from="8" data-to="9"></div>
+<div class="fb  step" tabindex="0" id="st9" data-step="9" data-note="The pilot's output is the command-line interface (doctor / inventory / ingest / transcribe / index / search / report). A search API is a possible later iteration." data-cap="The pilot's deliverable is the command-line interface: doctor, inventory, ingest, transcribe, index, search and report. A search API is a possible later iteration. Everything stays on this computer."><span class="num" aria-hidden="true">9</span><span class="where">Gateway Pilot</span><b>9 &middot; CLI output</b>Command line: doctor / inventory / ingest / transcribe / index / search / report
+<div class="scnw"><svg class="scn" id="sc9" viewBox="0 0 560 170" role="img" aria-label="A command-line window whose commands light up one by one"><text class="s-t" x="20" y="18">The command line</text>
+          <g class="out"><g class="o1"><rect x="40" y="30" width="480" height="124" rx="10"/><text x="60" y="58">$ doctor</text><text x="60" y="80">$ ingest</text><text x="60" y="102">$ index</text><text x="60" y="124">$ search</text><text x="60" y="146">$ report</text><path class="s-okp" d="M470 56l7 7 14-16"/></g></g></svg></div><p class="bcap" role="status" aria-live="polite"></p></div>
+</div></div>
+<div class="conn dot" aria-hidden="true" data-from="program" data-to="storage"><span>stored here</span></div>
+<div class="fb storebox" tabindex="0" data-note="Everything the program stores (manifest, media, transcripts, indexes) lives in a local folder outside OneDrive and can be deleted at any time."><span class="where">Local storage</span><b>Local private storage</b>Outside OneDrive, deletable</div>
+</div>
+    <div class="flownote" id="flownote" style="margin-top:12px">Hover or focus a box to read what it does.</div>
+    <div class="note">The Visual Lab takes files you upload; it does not call the gateway.</div>
+  </div>
+</div>
+
+<div id="v-pilot" class="hide">
+  <div class="plgrid">
+    <div class="box plpad" id="pl-view">
+      <b>Pilot recording</b>
+      <div class="note" id="pl-msg">Pick a recording from the list, or open a link from a query result (?recording=ID&amp;chunks=30,31).</div>
+      <div id="pl-q" class="note"></div>
+      <dl class="plmeta" id="pl-meta"></dl>
+      <video id="pl-video" class="plvideo hide" controls playsinline preload="metadata"></video>
+      <div class="note" id="pl-vnote"></div>
+      <div class="plchunks hide" id="pl-chunks"></div>
+    </div>
+    <div class="box plpad">
+      <b>Pilot recordings</b> <span class="tag" id="pl-count"></span>
+      <div class="note">Read-only view of the pilot database on this computer. Newest first.</div>
+      <div class="pllist" id="pl-list"></div>
+    </div>
+  </div>
+</div>
+<div id="v-exp" class="hide">
+  <div class="box pad">
+    <b>Experiments: what was tested at each stage, and what won</b>
+    <div class="note" style="margin-top:4px">Click, hover or focus a stage to see a small illustration (invented text) and the options that were tested. The winner has a green border. Static numbers, no recording data.</div>
+    <div class="expstages" id="exp-stages" role="group" aria-label="Stages"></div>
+    <div class="exppanel" id="exp-panel" aria-live="polite"><div class="note">Loading experiments...</div></div>
+    <div class="note" id="exp-caption"></div>
+  </div>
+</div>
+</main>
+<script src="js/lab.js"></script>
+</body>
+</html>
