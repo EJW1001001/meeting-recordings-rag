@@ -18,7 +18,7 @@ from meeting_rag.storage.manifest import Manifest  # noqa: E402
 
 
 # ---- purge ------------------------------------------------------------------------------------------------
-@pytest.mark.parametrize("target", [config.ROOT.parent, config.ROOT.parent.parent, Path.home().parent, Path(os.environ.get("SystemRoot", "C:\Windows"))])
+@pytest.mark.parametrize("target", [config.ROOT.parent, config.ROOT.parent.parent, Path.home().parent, Path(os.environ.get("SystemRoot", r"C:\Windows"))])
 def test_purge_refuses_ancestors_of_the_project_and_system_folders(target):
     with pytest.raises(purge.PurgeRefused):
         purge.plan(target)

@@ -13,7 +13,7 @@ from visual_lab import server as lab_server  # noqa: E402
 from visual_lab.tests.test_answer_first import lab, seed  # noqa: E402,F401  (fixture + helper)
 
 
-@pytest.mark.parametrize("q", ["whats\ the video about ??", "What's the video about?", "WHAT IS THE RECORDING ABOUT", "Summarize it",
+@pytest.mark.parametrize("q", ["whats\\ the video about ??", "What's the video about?", "WHAT IS THE RECORDING ABOUT", "Summarize it",
                                "give me an overview", "What was discussed in the meeting?", "main points?", "tl;dr",
                                "what are these videos about"])
 def test_overview_questions_are_detected(q):
@@ -50,7 +50,7 @@ def test_overview_answer_uses_the_summary_and_generates_a_missing_one_once(lab, 
     fid = seed(client, tmp)
     spy = Spy()
     use(monkeypatch, spy)
-    first = client.post("/api/answer", json={"question": "whats\ the video about ??", "chunk_ids": []}).json()
+    first = client.post("/api/answer", json={"question": "whats\\ the video about ??", "chunk_ids": []}).json()
     assert first["evidence"] == "overview" and first["source"] == "summary" and first["by"] == "llm"
     assert first["answer"].startswith("It seems this recording is generally about")
     assert first["used"][0]["kind"] == "summary" and first["used"][0]["file_id"] == fid and first["grounding"]["grounded"]
