@@ -8,7 +8,7 @@ from pathlib import Path
 import yaml
 from dotenv import load_dotenv
 
-ROOT = Path(__file__).resolve().parents[3]          # project root (platform-video-knowledge-poc)
+ROOT = Path(__file__).resolve().parents[3]          # project root
 load_dotenv(ROOT / ".env")
 
 MIB = 1024 * 1024

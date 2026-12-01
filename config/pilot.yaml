@@ -1,5 +1,5 @@
 # Pilot caps and policies (pilot specification §5). Operator-adjustable values are marked.
-# Secrets and endpoints are NOT here: they come from environment variables (.env, see docs/DEVELOPER_RUNBOOK.md).
+# Secrets and endpoints are NOT here: they come from environment variables (.env, see .env.example).
 pilot:
   inventory_limit: 15
   selection: first_distinct_in_api_response_order
