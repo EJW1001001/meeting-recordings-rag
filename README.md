@@ -43,16 +43,26 @@ Small corpus (13 videos, 327 chunks), questions labelled by one person, so treat
 
 ## Run
 
-```powershell
-python -m pip install -r requirements.txt
-python -m pytest -q                      # offline tests, synthetic fixtures
-$env:PYTHONPATH = "src"
+Requires Python 3.12+. Commands for Linux/macOS (bash); on Windows PowerShell use
+`.venv\Scripts\activate` and `$env:PYTHONPATH = "src"`.
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+python -m pip install -r requirements.txt   # or requirements.lock for the exact tested versions
+python -m pytest -q                         # offline tests, synthetic fixtures, no credentials needed
+export PYTHONPATH=src
 python -m meeting_rag.cli --help
-python apps/run_search_api.py            # /health and /search on 127.0.0.1:8020
-python -m visual_lab                     # optional UI on 127.0.0.1:8030
+python apps/run_search_api.py               # /health and /search on 127.0.0.1:8020
+python -m visual_lab                        # optional UI on 127.0.0.1:8030
 ```
 
-Using a live recordings API needs these environment variables (in a `.env` file that is never committed): `MEETING_GATEWAY_URL`, `OAUTH_DOMAIN`, `OAUTH_AUDIENCE`, `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, `MEETING_ORG_ID`, `MEETING_LOCAL_DATA_DIR`. Embedding and speech models are downloaded on first use.
+Configuration comes from environment variables or a `.env` file that is never committed.
+Copy [`.env.example`](.env.example) to `.env` and fill in only what you use. A live
+recordings API needs `MEETING_GATEWAY_URL`, `OAUTH_DOMAIN`, `OAUTH_AUDIENCE`,
+`OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET` and `MEETING_ORG_ID`; keep
+`MEETING_LOCAL_DATA_DIR` outside cloud-synced folders. Embedding and speech models are
+downloaded on first use. Caps and policies (download limits, chunking, API field
+mapping) live in `config/pilot.yaml`.
 
 ## Layout
 
