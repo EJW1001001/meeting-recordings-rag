@@ -64,6 +64,15 @@ recordings API needs `MEETING_GATEWAY_URL`, `OAUTH_DOMAIN`, `OAUTH_AUDIENCE`,
 downloaded on first use. Caps and policies (download limits, chunking, API field
 mapping) live in `config/pilot.yaml`.
 
+### Plugging in your recordings platform
+
+The pipeline only talks to the `RecordingProvider` protocol in
+[`src/meeting_rag/connectors/base.py`](src/meeting_rag/connectors/base.py): list recordings, list meetings
+(titles), fetch a native transcript, download a byte range of the video. Two adapters ship with it:
+`media_gateway` (a generic HTTP API behind an OAuth 2.0 client-credentials token from any identity provider)
+and `fixture` (offline, synthetic). If your platform's JSON uses other field names, change `gateway_mapping` in
+`config/pilot.yaml`; if its API is different, write a small adapter with the same four methods.
+
 ## Layout
 
 | Folder | Content |
