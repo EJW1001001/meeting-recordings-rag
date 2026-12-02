@@ -163,3 +163,18 @@ def test_removable_lab_leaves_no_references_in_packaging():
     # Packaging/tooling must not require the folder to exist (pytest ignores a missing testpath).
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert "visual_lab" not in pyproject.split("[tool.pytest.ini_options]")[0]
+
+
+def test_shipped_connectors_satisfy_the_recording_provider_protocol():
+    """Any platform plugs in through RecordingProvider; both shipped adapters must keep satisfying it."""
+    import sys
+    import types
+    sys.path.insert(0, str(SRC))
+    from meeting_rag.connectors.base import RecordingProvider
+    from meeting_rag.connectors.fixture import FixtureGateway
+    from meeting_rag.connectors.media_gateway import MediaGatewayClient
+
+    env = {"MEETING_GATEWAY_URL": "https://gw.example", "OAUTH_DOMAIN": "auth.example", "OAUTH_AUDIENCE": "aud",
+           "OAUTH_CLIENT_ID": "id", "OAUTH_CLIENT_SECRET": "secret", "MEETING_ORG_ID": "1"}
+    assert isinstance(FixtureGateway(), RecordingProvider)
+    assert isinstance(MediaGatewayClient(env, session=types.SimpleNamespace()), RecordingProvider)
