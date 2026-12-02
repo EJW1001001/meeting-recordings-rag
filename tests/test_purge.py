@@ -13,7 +13,7 @@ from meeting_rag.ops import purge  # noqa: E402
 
 @pytest.fixture
 def data(tmp_path):
-    base = tmp_path / "x" / "private_data" / "platform_pilot"
+    base = tmp_path / "x" / "private_data" / "pilot"
     for rel, size in (("bronze/videos/ORG/a.mp4", 100), ("bronze/manifests/ORG/a.json", 10), ("silver/transcripts/A.txt", 5),
                       ("state/meeting_rag.sqlite", 20), ("index/minilm.sqlite", 7), ("quarantine/ORG/b.part", 3),
                       ("voice_samples/me.m4a", 50), ("notes.txt", 1)):

@@ -42,7 +42,7 @@ def main() -> int:
         local = LocalVectorIndex(Path(tmp) / "local.sqlite")
         from pinecone import Pinecone
         client = Pinecone(api_key=os.environ["PINECONE_API_KEY"])
-        name = os.environ.get("PINECONE_INDEX_NAME", "platform-video-kb-poc")
+        name = os.environ.get("PINECONE_INDEX_NAME", "meeting-recordings-rag")
         if a.create:                                    # the SDK needs the index to exist before it can open it
             print("index created:", ensure_index(client, name, embedder.dim))
             for _ in range(30):

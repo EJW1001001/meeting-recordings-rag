@@ -1,4 +1,4 @@
-"""Retrieval ARMS of the controlled global-search experiment (Inputs/RAG_Platform_Global_Search_Controlled_Experiment_Protocol.md,
+"""Retrieval ARMS of the controlled global-search experiment (internal experiment protocol,
 sections 3, 4, 8, 10 WP2-WP3, 11.1). Local, deterministic, no LLM, no network, nothing persisted except the JSONL the caller asks for.
 
 Arms
@@ -27,7 +27,7 @@ import numpy as np
 
 from ..rag import evidence, hybrid, keyword as rag, routing
 
-EXPERIMENT_ID = "platform_global_search_l1_v1"
+EXPERIMENT_ID = "global_search_l1_v1"
 FLAG_ENV = "L1_VIDEO_RETRIEVAL_ENABLED"
 ARMS = ("A", "A+", "B", "A+budget")
 ARM_FILE = {"A": "runs_A.jsonl", "A+": "runs_Aplus.jsonl", "B": "runs_B.jsonl", "A+budget": "runs_Aplusbudget.jsonl"}

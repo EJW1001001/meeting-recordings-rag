@@ -33,7 +33,7 @@ CLIENT_SECRET = "uc18-fake-client-secret-Zx9Yw8"
 JWT = "eyJuc18.fakejwt.payload-sig"
 API_KEY = "uc18-fake-api-key-Kk77Pp"
 WRONG_BEARER = "uc18-wrong-bearer-value-Bb55"
-SIGNED_URL = "https://files.platform.example/dl/rec.mp4?X-Amz-Signature=uc18sigAAA&token=uc18tokBBB"
+SIGNED_URL = "https://files.video-platform.example/dl/rec.mp4?X-Amz-Signature=uc18sigAAA&token=uc18tokBBB"
 TEXT_MARK = "quokka-nebula-uc18-confidential"          # synthetic transcript text
 ERR_MARK = "errbody-uc18-echo"                         # text an upstream error body might echo
 SECRETS = [CLIENT_ID, CLIENT_SECRET, JWT, API_KEY, WRONG_BEARER, SIGNED_URL, "X-Amz-Signature", "uc18sigAAA",

@@ -1,4 +1,4 @@
-"""Entirely local smoke test (guide T3): fingerprint, chunk, embed and rank a SYNTHETIC transcript. No Platform, no credentials, no network.
+"""Entirely local smoke test (guide T3): fingerprint, chunk, embed and rank a SYNTHETIC transcript. No recordings API, no credentials, no network.
 
   PYTHONPATH=src python scripts/smoke_local.py
 

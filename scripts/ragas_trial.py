@@ -1,8 +1,8 @@
 """RAGAS trial on INVENTED data only, with the local Qwen (Ollama, OpenAI-compatible endpoint) as the judge.
 
 Run it with the separate environment that has RAGAS (it is NOT part of the project's requirements):
-  C:\\private_data\\ragas_venv\\Scripts\\python scripts\\ragas_trial.py
-Setup that worked (2026-11-02): `python -m venv C:\\private_data\\ragas_venv`, `pip install ragas` (0.4.3), then
+  <ragas-venv>/bin/python scripts/ragas_trial.py
+Setup that worked (2026-11-02): `python -m venv <ragas-venv>` (outside the project), `pip install ragas` (0.4.3), then
 `pip install "langchain-community<0.4"` (the newest langchain-community removed a module that RAGAS 0.4.3 imports).
 The judge needs a large output budget: with max_tokens 1500 Qwen3-4B's reasoning used it all and 5 of 6 metrics failed with
 IncompleteOutputException; with 8000 they finish. Each metric takes about 1 to 1.5 minutes on this CPU.

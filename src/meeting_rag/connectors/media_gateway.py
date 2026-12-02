@@ -1,5 +1,5 @@
 """Client for the deployed Meeting gateway: OAuth client-credentials token cache + exactly four GET routes
-(pilot specification section 4). Never calls Platform directly, never logs tokens or signed URLs.
+(pilot specification section 4). Never calls the video platform directly, never logs tokens or signed URLs.
 Auth is the OAuth bearer JWT only: there is no X-Media-Key and no per-recording allowlist (retired by WP3).
 
     GET /v1/meetings

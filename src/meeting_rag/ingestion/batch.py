@@ -73,7 +73,7 @@ def ingest(client, manifest: Manifest, pilot, snapshot, max_videos=0, dry_run=Fa
     for rec in cohort:
         rid = rec["recording_id"]
         steps = {}
-        if is_in_progress(rec):          # the recipe inventory shows duration = -1 while Platform is still recording or processing
+        if is_in_progress(rec):          # the inventory shows duration = -1 while the platform is still recording or processing
             out["per_recording"][rid] = {"recording": "SKIPPED_IN_PROGRESS"}
             out["skipped_in_progress"] = out.get("skipped_in_progress", 0) + 1
             continue

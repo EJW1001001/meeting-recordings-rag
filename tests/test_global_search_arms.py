@@ -316,7 +316,7 @@ def test_flag_defaults_off_and_b_refuses(world, monkeypatch):
 
 def test_config_maps_real_defaults_and_hash_is_stable():
     cfg, rc = gs.ExperimentConfig(), evidence.RetrievalConfig()
-    assert (cfg.experiment_id, cfg.seed) == ("platform_global_search_l1_v1", 42)
+    assert (cfg.experiment_id, cfg.seed) == ("global_search_l1_v1", 42)
     assert cfg.candidate_budget_l0 == rc.candidate_pool == 20                               # real value, not the example 40
     assert (cfg.candidate_budget_final, cfg.video_top_k, cfg.chunks_per_selected_video, cfg.rerank_candidate_cap_b,
             cfg.answer_evidence_max_chunks) == (20, 5, 8, 80, 10)

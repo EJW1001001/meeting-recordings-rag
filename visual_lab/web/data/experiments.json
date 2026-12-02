@@ -5,7 +5,7 @@
       "id": "transcription",
       "label": "Transcription",
       "optional": false,
-      "summary": "Turning audio into text. Platform's own text is used when it exists; local Whisper is the fallback.",
+      "summary": "Turning audio into text. The platform's own text is used when it exists; local Whisper is the fallback.",
       "note": "Speed on CPU. Benchmark: 2 clips of one voice, so base, small and turbo are within noise.",
       "decisions": [
         {

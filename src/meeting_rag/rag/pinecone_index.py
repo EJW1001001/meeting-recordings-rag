@@ -20,7 +20,7 @@ import numpy as np
 from ..core import config
 from ..core.interfaces import Hit
 
-DEFAULT_INDEX = "platform-video-kb-poc"
+DEFAULT_INDEX = "meeting-recordings-rag"
 DEFAULT_NAMESPACE = "dev-synthetic"
 BATCH = 100
 

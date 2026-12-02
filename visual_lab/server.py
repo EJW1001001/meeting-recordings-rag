@@ -2,7 +2,7 @@
 (audio/video -> transcript -> chunks -> summary -> vectors -> SQLite -> question -> nearest chunk).
 
 It is a teaching/demo tool, separate from the real pilot: it has its OWN folder (DEMO_LAB_DIR, default
-C:\\private_data\\demo_lab, outside synced folders), never touches the pilot database and listens on 127.0.0.1 only.
+<project>/.private_data/demo_lab; keep it outside synced folders), never touches the pilot database and listens on 127.0.0.1 only.
 Nothing leaves the machine (Whisper, MiniLM and the optional Ollama summary are all local).
 Run (from the project root): python -m visual_lab   ->   http://127.0.0.1:8030
 One-way dependency: this folder uses meeting_rag as a library; nothing in meeting_rag imports it (see README.md).
@@ -573,7 +573,7 @@ def create_app() -> FastAPI:
     if config_problem:
         raise RuntimeError(config_problem)
     DEMO_DIR.mkdir(parents=True, exist_ok=True)
-    app = FastAPI(title="Platform Video Knowledge demo lab", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="Meeting recordings demo lab", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)     # blocks DNS rebinding
 
     @app.middleware("http")

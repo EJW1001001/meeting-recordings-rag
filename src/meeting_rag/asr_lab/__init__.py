@@ -1,4 +1,4 @@
-"""Speech-to-text building blocks (the fallback when Platform has no transcript) and the model benchmark.
+"""Speech-to-text building blocks (the fallback when the video platform has no transcript) and the model benchmark.
 
 audio.py        any media file -> 16 kHz mono samples (imageio-ffmpeg; PyAV can be blocked by Windows Smart App Control)
 transcribers/   pluggable models: one file per model with OPTIONS and Model.transcribe(); the only place that changes to try a new one

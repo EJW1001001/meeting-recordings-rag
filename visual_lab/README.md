@@ -5,12 +5,12 @@ vectors (MiniLM by default) -> SQLite -> question -> nearest passages -> short a
 real pilot: its own database, 127.0.0.1 only, nothing leaves the machine.
 
 ## Run
-From the project root (`platform-video-knowledge-poc/`):
+From the project root (`meeting-recordings-rag/`):
 ```powershell
 $env:PYTHONPATH = "src"
 python -m visual_lab          # http://127.0.0.1:8030
 ```
-Data lives in `DEMO_LAB_DIR` (default `C:\private_data\demo_lab`, outside synced folders). Optional: Ollama on 127.0.0.1:11434 for the short answer.
+Data lives in `DEMO_LAB_DIR` (default `.private_data/demo_lab` in the project root; keep it outside synced folders). Optional: Ollama on 127.0.0.1:11434 for the short answer.
 
 ## Library, Compare and hybrid question
 - **Library**: every file you add stays stored (folder + SQL chunk rows + vectors) until you press its Remove button; Clear all wipes everything.
@@ -40,16 +40,16 @@ plus the three lists in `columns`. Every POST still needs `X-Lab: 1` and (when s
   (token-aware), so a file embedded with A and not with B shows "not embedded with B" in the Library; its "Embed with B" button re-cuts it and fills only B's store.
   Map (PCA), ask (dense, BM25, hybrid), compare, db_peek, file detail and the Library counts all use the active model. Remove, Clear all and a new transcript
   delete the file's rows from every model. `/api/library` files carry `models` and `embedded_with`.
-- **Flow** (third tab): a vertical timeline, strictly sequential: Platform Meeting (A) -> gateway "wall" with one authorised gate (B) -> Gateway Pilot box with steps 1..9, each with a
+- **Flow** (third tab): a vertical timeline, strictly sequential: Video platform (A) -> gateway "wall" with one authorised gate (B) -> Gateway Pilot box with steps 1..9, each with a
   numbered badge and a connector only to the next step (`data-from`/`data-to`; tests assert they are consecutive). Inline-SVG pictures per step (video grid, wall + token gate,
-  checked list, 4 MiB segmented bar, typing text, hybrid search lanes + RRF + status chips, summary card with grounding tick). Step 3 draws the IF: "Platform transcript exists?" ->
-  yes: Platform's text; no: "Audio has speech?" -> yes: local Whisper; no: dashed amber "skipped", labelled "Whisper finds no speech" (status `ASR_NOT_ELIGIBLE`; silence is detected by Whisper's voice detection, and a cheap level check before Whisper is optional and not built).
+  checked list, 4 MiB segmented bar, typing text, hybrid search lanes + RRF + status chips, summary card with grounding tick). Step 3 draws the IF: "Native transcript exists?" ->
+  yes: the platform's text; no: "Audio has speech?" -> yes: local Whisper; no: dashed amber "skipped", labelled "Whisper finds no speech" (status `ASR_NOT_ELIGIBLE`; silence is detected by Whisper's voice detection, and a cheap level check before Whisper is optional and not built).
   Local private storage hangs off the program box with a dotted "stored here" link. Colour key: green = the Lab runs it on uploaded files, blue = partly, amber = real pipeline only.
   The only live value is the active embedding model (box 5 and walkthrough stop 5, from `/api/options`). The Lab does not call the gateway.
 - Step 9 is **CLI output** only (doctor / inventory / ingest / transcribe / index / search / report); a search API is a possible later iteration and is not drawn.
 - **In-place animation** (no separate player): every box (A, B, 1..9) shows its static picture by default and animates its own scene when clicked (or Enter/Space when focused);
   clicking again replays. A caption (what happens + why) appears inside the box in an `aria-live` region; the hover/focus note stays. Each box has a small "where this runs" tag
-  (Platform, Meeting Gateway, Gateway Pilot, Local LLM, Local storage). Box 3 has a selector for the three IF outcomes (Platform transcript / Whisper / silent audio skipped, ASR_NOT_ELIGIBLE).
+  (Video platform, Meeting Gateway, Gateway Pilot, Local LLM, Local storage). Box 3 has a selector for the three IF outcomes (Native transcript / Whisper / silent audio skipped, ASR_NOT_ELIGIBLE).
   **Play all** (top of the tab) plays A, B, 1..9 in order, in place: it highlights the current box, dims the others, scrolls it into view and never skips a box; Pause/Resume and Stop.
   Clicking a box during Play all stops it and plays just that box. With `prefers-reduced-motion: reduce` scenes do not animate (final state shown, scroll is instant).
 - Tests: `tests/test_embedder_switch.py` (fake 4-d / 8-d embedders, faked cache check, spied loader).
@@ -87,7 +87,7 @@ date, chunk count) makes the view reachable without a query: `http://127.0.0.1:8
   streamed in 256 KiB blocks, never loaded whole).
 - **Media guards.** The id must be a plain token (`[A-Za-z0-9._-]{1,128}`) AND exist in the pilot DB (else 404); the file is the `video_path` recorded for that id, resolved (symlinks and `..`
   followed) and accepted only if it is a file inside `<MEETING_LOCAL_DATA_DIR>/bronze/videos`; anything else is 404. The id check is a token shape, not fixed-length hex, because the format of real
-  Platform recording ids is not documented here; the database lookup is the actual gate.
+  platform recording ids is not documented here; the database lookup is the actual gate.
 - Tests: `tests/test_pilot_view.py` (synthetic pilot DB in a tmp dir; the real one is never touched).
 
 ## Experiments tab (fifth tab)
@@ -115,5 +115,5 @@ click, hover or focus one to open it. Each panel has a small illustration made o
 
 ## Remove it
 Delete the `visual_lab/` folder. Everything else (CLI, API, other tests) keeps working. The data folder is not touched by that; delete
-`C:\private_data\demo_lab` yourself if you want the demo data gone (or use the page's "Clear all" button first). Optionally drop the two
+the `DEMO_LAB_DIR` folder yourself if you want the demo data gone (or use the page's "Clear all" button first). Optionally drop the two
 mentions in `README.md`.

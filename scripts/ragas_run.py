@@ -1,6 +1,6 @@
 """Step 2 of the RAGAS evaluation on the REAL labeled questions (run with the separate RAGAS environment).
 
-  C:\\private_data\\ragas_venv\\Scripts\\python scripts\\ragas_run.py [--dataset FILE] [--out FILE]
+  <ragas-venv>/bin/python scripts/ragas_run.py [--dataset FILE] [--out FILE]
 
 Reads the private dataset written by `scripts/ragas_export.py`, judges every answered question with the local Qwen (through Ollama's
 OpenAI-compatible endpoint; nothing leaves the machine) and prints ONLY numbers. Metrics that need no hand-written reference answer:
@@ -13,6 +13,7 @@ Each metric call takes 1 to 3 minutes on CPU; results are saved after every call
 import argparse
 import asyncio
 import json
+import os
 import statistics
 import time
 from pathlib import Path
@@ -22,8 +23,9 @@ from ragas.llms import llm_factory
 from ragas.metrics.collections import ContextPrecisionWithoutReference, ContextRelevance, Faithfulness
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--dataset", default=r"C:\private_data\platform_pilot\ragas_dataset.json")
-ap.add_argument("--out", default=r"C:\private_data\platform_pilot\ragas_results.json")
+DATA_DIR = Path(os.getenv("MEETING_LOCAL_DATA_DIR") or Path(__file__).resolve().parents[1] / ".private_data")
+ap.add_argument("--dataset", default=str(DATA_DIR / "ragas_dataset.json"))
+ap.add_argument("--out", default=str(DATA_DIR / "ragas_results.json"))
 ap.add_argument("--model", default="qwen3:4b")
 ap.add_argument("--max-tokens", type=int, default=8000)
 args = ap.parse_args()

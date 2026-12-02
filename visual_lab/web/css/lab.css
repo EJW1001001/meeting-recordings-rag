@@ -144,9 +144,9 @@ button.danger{background:var(--bad);color:#fff}
 .dots circle{stroke:none}.chipg rect{fill:var(--ok)}.chipg text{fill:#fff;font:700 11px system-ui,sans-serif}
 .out rect{fill:var(--panel2);stroke:var(--ok);stroke-width:2}.out text{fill:var(--ink);font:600 13px ui-monospace,Consolas,monospace}
 .nums text{font-family:ui-monospace,Consolas,monospace}
-#st3[data-path=platform] .p-whisper,#st3[data-path=platform] .p-silent,#st3[data-path=platform] .wave,#st3[data-path=platform] .flat,#st3[data-path=platform] .scn>path,#st3[data-path=platform] .scn>.s-arrow{display:none}
-#st3[data-path=whisper] .p-platform,#st3[data-path=whisper] .p-silent,#st3[data-path=whisper] .flat{display:none}
-#st3[data-path=silent] .p-platform,#st3[data-path=silent] .p-whisper,#st3[data-path=silent] .wave,#st3[data-path=silent] .p-text{display:none}
+#st3[data-path=native] .p-whisper,#st3[data-path=native] .p-silent,#st3[data-path=native] .wave,#st3[data-path=native] .flat,#st3[data-path=native] .scn>path,#st3[data-path=native] .scn>.s-arrow{display:none}
+#st3[data-path=whisper] .p-native,#st3[data-path=whisper] .p-silent,#st3[data-path=whisper] .flat{display:none}
+#st3[data-path=silent] .p-native,#st3[data-path=silent] .p-whisper,#st3[data-path=silent] .wave,#st3[data-path=silent] .p-text{display:none}
 .scnw{overflow-x:auto;margin-top:8px}.scn{display:block;width:100%;min-width:420px;max-width:560px;height:auto}
 .where{display:inline-block;float:right;margin:0 0 4px 8px;font-size:10px;letter-spacing:.3px;text-transform:uppercase;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:var(--panel)}
 .where.in{float:none;display:block;margin:-4px 0 10px;border:0;padding:0;text-transform:none;font-size:12px;background:none}

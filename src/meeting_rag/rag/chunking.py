@@ -239,7 +239,7 @@ def build_chunks_by_turns(transcript_id, recording_id, text=None, segments=None,
     """Contextual passages: consecutive WHOLE turns packed into windows up to `target_tokens` (segments, else lines, else
     sentences of the text); short turns are merged into a neighbour; the last `overlap_turns` whole turns open the next
     window when they fit. Same keys as build_chunks_by_tokens plus `turn_ids` (source turn indexes). No chunk exceeds
-    `max_tokens` (default: the target). Text-only adaptation: Platform native transcripts carry no speakers or timestamps."""
+    `max_tokens` (default: the target). Text-only adaptation: platform-native transcripts carry no speakers or timestamps."""
     if target_tokens < 1 or overlap_turns < 0 or min_turn_tokens < 0:
         raise ValueError("Invalid turn target/overlap")
     count_tokens = count_tokens or (lambda t: len(t.split()))

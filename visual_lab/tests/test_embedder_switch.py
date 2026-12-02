@@ -285,7 +285,7 @@ def test_the_page_has_the_embedding_picker_and_the_flow_tab_with_all_nine_boxes(
     assert 'id="em"' in html and "Embedding model" in html and 'id="lm"' in html
     assert html.index('id="lm"') < html.index('id="em"') < html.index("<button id=\"go\"")      # same row, right after Summary
     assert 'id="tab-flow"' in html and 'id="v-flow"' in html and 'id="flow-emb"' in html
-    for label in ("Platform Meeting", "Meeting Gateway",
+    for label in ("Video platform", "Meeting Gateway",
                   "Gateway Pilot", "Local private storage", "Inventory", "Probe + download", "Transcript",
                   "Chunking", "Embeddings", "Indexes", "Hybrid search", "Local LLM (Qwen via Ollama)", "CLI output"):
         assert label in html, label
@@ -301,7 +301,7 @@ def test_flow_tab_is_a_strictly_sequential_numbered_path_with_decision_and_walkt
                               "Hybrid search", "Local LLM (Qwen via Ollama)", "CLI output"), 1):
         assert f"{n} &middot; {name}" in flow, name
         assert f'data-step="{n}"' in flow
-    for label in ("Platform transcript exists?", "Audio has speech?", "Whisper finds no speech", "RRF", "grounding check", "stored here"):
+    for label in ("Native transcript exists?", "Audio has speech?", "Whisper finds no speech", "RRF", "grounding check", "stored here"):
         assert label in flow, label
     # arrows are data-driven: every connector in the program box joins consecutive steps; none skips
     prog = flow[flow.index('class="prog"'):flow.index('data-from="program"')]
