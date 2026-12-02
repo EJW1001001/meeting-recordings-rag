@@ -23,17 +23,18 @@ pilot:
   external_llm_enabled: false
   transcript_missing_http: 404       # observed live 2026-10-28 (3 of 3: flag false + media resolves -> 404 NOT_FOUND). Only counts together with flag 0, plain not-found and resolvable media
 
-# Gateway JSON mapping, verified 2026-10-27 from a live shape-only read of GET /v1/recordings (first item's keys).
+# Gateway JSON mapping: the field names YOUR recordings API uses in GET /v1/recordings (first item's keys).
+# Adapt these to your provider; the defaults match the synthetic fixtures in fixtures/daily/.
 # NONE = field verified absent from the item (inventory stores null). UNKNOWN = not yet verified (blocks inventory).
 gateway_mapping:
   recordings_list_field: recordings
-  recording_id_field: recordingId      # only id present; do NOT use meetingKey (many occurrences share one)
-  meeting_key_field: meetingKey
-  title_field: NONE                     # not in recordings; meetings[].topic via meetingKey when unambiguous
-  start_time_field: startTimeinMs       # epoch milliseconds
+  recording_id_field: recordingId        # only id present; do NOT use meetingId (many occurrences share one)
+  meeting_key_field: meetingId
+  title_field: NONE                     # not in recordings; meetings[].topic via meetingId when unambiguous
+  start_time_field: startTimeMs         # epoch milliseconds
   duration_field: duration
-  transcript_flag_field: isTranscriptGenerated
-  transcription_enabled_field: isTranscriptionEnabled
-  summary_flag_field: isSummaryGenerated
+  transcript_flag_field: hasTranscript
+  transcription_enabled_field: transcriptionEnabled
+  summary_flag_field: hasSummary
   size_label_field: NONE                # sizes only via Content-Range of a media probe
   has_more_field: NONE                  # response has only `recordings` and `count`; no pagination parameters exist

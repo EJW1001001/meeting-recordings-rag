@@ -41,7 +41,7 @@ def transcript_status(exc: GatewayError, missing_http=None, flag=None, media_sta
 
     NATIVE_UNAVAILABLE ("verified missing") needs ALL of: the HTTP status configured in pilot.yaml
     (transcript_missing_http), a plain not-found answer (not the MEDIA_RECORDING_UNAVAILABLE source failure), the
-    source flag isTranscriptGenerated == 0, and media that resolves. Observed live 2026-10-28: 3 of 3 recordings with
+    source flag hasTranscript == 0, and media that resolves. Observed live 2026-10-28: 3 of 3 recordings with
     flag 0 and resolvable media answered 404 NOT_FOUND; the 10 unresolvable ones answered MEDIA_UNAVAILABLE.
     Anything else stays TRANSCRIPT_UNRESOLVED, so ASR never runs on an ambiguous signal."""
     if exc.code == "MEDIA_UNAVAILABLE":

@@ -146,12 +146,12 @@ def test_mapping_unknown_blocks_inventory():
 class FakeInventoryClient:
     def __init__(self, n=20, meetings=None):
         self.payload = {"recordings": [
-            {"recordingId": f"E{i}", "meetingKey": f"M{i % 6}", "duration": 1000 + i, "startTimeinMs": 1_790_000_000_000 + i,
-             "isTranscriptGenerated": i % 2 == 0, "isTranscriptionEnabled": True, "isSummaryGenerated": False,
+            {"recordingId": f"E{i}", "meetingId": f"M{i % 6}", "duration": 1000 + i, "startTimeMs": 1_790_000_000_000 + i,
+             "hasTranscript": i % 2 == 0, "transcriptionEnabled": True, "hasSummary": False,
              "downloadUrl": "https://signed.example/secret"} for i in range(n)], "count": n}
         self.meetings = meetings if meetings is not None else {"meetings": [
-            {"meetingKey": "M0", "topic": "Weekly sync"}, {"meetingKey": "M1", "topic": "Dup"},
-            {"meetingKey": "M1", "topic": "Dup again"}]}
+            {"meetingId": "M0", "topic": "Weekly sync"}, {"meetingId": "M1", "topic": "Dup"},
+            {"meetingId": "M1", "topic": "Dup again"}]}
         self.calls = []
 
     def get_inventory(self):

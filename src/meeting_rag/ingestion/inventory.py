@@ -53,18 +53,18 @@ def _flag(value):
     return None if value is None else int(bool(value))
 
 
-def meeting_titles(client) -> dict:
-    """meetingKey -> topic, ONLY for keys that appear exactly once in the meetings list. A recurring meetingKey can
-    cover many occurrences, so ambiguous keys are left without a title (manual v2 section 3.1 point 2)."""
+def meeting_titles(client, key: str = "meetingId") -> dict:
+    """meeting key -> topic, ONLY for keys that appear exactly once in the meetings list. A recurring meeting key can
+    cover many occurrences, so ambiguous keys are left without a title. `key` is the mapped `meeting_key_field`."""
     try:
         meetings = client.get_meetings().get("meetings", [])
     except (GatewayError, AttributeError, ValueError):
         return {}
     counts = {}
     for m in meetings:
-        counts[m.get("meetingKey")] = counts.get(m.get("meetingKey"), 0) + 1
-    return {m["meetingKey"]: m.get("topic") for m in meetings
-            if isinstance(m, dict) and counts.get(m.get("meetingKey")) == 1 and m.get("topic")}
+        counts[m.get(key)] = counts.get(m.get(key), 0) + 1
+    return {m[key]: m.get("topic") for m in meetings
+            if isinstance(m, dict) and counts.get(m.get(key)) == 1 and m.get("topic")}
 
 
 def run(client, manifest, pilot, org_id, limit=None, label=None, with_titles=True):
@@ -80,7 +80,7 @@ def run(client, manifest, pilot, org_id, limit=None, label=None, with_titles=Tru
     snapshot_id = fingerprint.snapshot_id(observed, ids)
     manifest.upsert_snapshot(snapshot_id, len(rows), hashlib.sha256(json.dumps(ids).encode()).hexdigest(),
                              SELECTION_RULE, label, observed)
-    titles = meeting_titles(client) if with_titles else {}
+    titles = meeting_titles(client, m.get("meeting_key_field") or "meetingId") if with_titles else {}
     out = []
     for r in rows:
         meta = sanitize(r["metadata"], m)

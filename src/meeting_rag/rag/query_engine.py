@@ -15,7 +15,7 @@ Cross-video ranking: RRF scores are rank-based inside one retrieval, so they are
 engine therefore ranks by the gate's own signals: strength (strong before weak), then the dense cosine of the passage
 (none = 0), then the keyword coverage. No score or threshold of the existing gate is changed.
 
-Time rules. The gateway gives `startTimeinMs` (epoch milliseconds); the manifest keeps it as `start_time` in
+Time rules. The gateway gives `startTimeMs` (epoch milliseconds); the manifest keeps it as `start_time` in
 `recordings.metadata_json`. A missing or non-numeric value means "no start time": such a recording is excluded from
 date-filtered and `latest` runs and counted. Naive dates/datetimes are treated as UTC. `since` is inclusive. `until`
 given as a date (YYYY-MM-DD) covers that whole day; given as a datetime it is inclusive of that exact moment.

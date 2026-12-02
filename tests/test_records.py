@@ -220,15 +220,15 @@ class FakeClient:
     def __init__(self, items=None):
         self.requests = 0
         self.items = items if items is not None else [
-            {"recordingId": "rec-a-0001", "meetingKey": "MK-0001", "startTimeinMs": ms(2026, 10, 30, 8), "duration": 600000,
-             "isTranscriptGenerated": True},
-            {"recordingId": "rec-a-0001", "meetingKey": "MK-0001", "startTimeinMs": ms(2026, 10, 30, 8), "duration": 600000,
-             "isTranscriptGenerated": True},                                   # duplicate id: listed once
-            {"recordingId": "gw-new-1", "meetingKey": "MK-N", "startTimeinMs": ms(2026, 10, 29, 9), "duration": 1200000,
-             "isTranscriptGenerated": False},
-            {"recordingId": "gw-new-2", "meetingKey": "MK-N2", "startTimeinMs": ms(2026, 10, 29, 10), "duration": 1200000,
-             "isTranscriptGenerated": None},
-            {"recordingId": "gw-nostart", "meetingKey": "MK-N3", "duration": 5, "isTranscriptGenerated": True},
+            {"recordingId": "rec-a-0001", "meetingId": "MK-0001", "startTimeMs": ms(2026, 10, 30, 8), "duration": 600000,
+             "hasTranscript": True},
+            {"recordingId": "rec-a-0001", "meetingId": "MK-0001", "startTimeMs": ms(2026, 10, 30, 8), "duration": 600000,
+             "hasTranscript": True},                                   # duplicate id: listed once
+            {"recordingId": "gw-new-1", "meetingId": "MK-N", "startTimeMs": ms(2026, 10, 29, 9), "duration": 1200000,
+             "hasTranscript": False},
+            {"recordingId": "gw-new-2", "meetingId": "MK-N2", "startTimeMs": ms(2026, 10, 29, 10), "duration": 1200000,
+             "hasTranscript": None},
+            {"recordingId": "gw-nostart", "meetingId": "MK-N3", "duration": 5, "hasTranscript": True},
         ]
 
     def get_inventory(self):

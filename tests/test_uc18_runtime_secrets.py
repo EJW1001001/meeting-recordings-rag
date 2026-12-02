@@ -87,8 +87,8 @@ def make_blob(size):
 
 BLOB = make_blob(MIB + MIB // 2)
 RECORDINGS = {"recordings": [
-    {"recordingId": rid, "meetingKey": f"MK-{rid}", "startTimeinMs": 1760000000000 + i, "duration": 600,
-     "isTranscriptGenerated": flag, "isTranscriptionEnabled": True, "isSummaryGenerated": False,
+    {"recordingId": rid, "meetingId": f"MK-{rid}", "startTimeMs": 1760000000000 + i, "duration": 600,
+     "hasTranscript": flag, "transcriptionEnabled": True, "hasSummary": False,
      "downloadUrl": SIGNED_URL, "playbackUrl": SIGNED_URL + "&p=1", "shareUrl": SIGNED_URL + "&s=1"}
     for i, (rid, flag) in enumerate([("REC-A", True), ("REC-B", False), ("REC-C", True)])], "count": 3}
 ERROR_BODY = {"code": "UPSTREAM_FAILURE", "message": f"{ERR_MARK} {JWT} {CLIENT_SECRET} {SIGNED_URL} {TEXT_MARK}"}
@@ -115,7 +115,7 @@ class FakeNet:
         if url.endswith("/v1/recordings"):
             return Resp(200, body=json.dumps(RECORDINGS).encode())
         if url.endswith("/v1/meetings"):
-            return Resp(200, body=json.dumps({"meetings": [{"meetingKey": "MK-REC-A", "topic": "Synthetic sync"}]}).encode())
+            return Resp(200, body=json.dumps({"meetings": [{"meetingId": "MK-REC-A", "topic": "Synthetic sync"}]}).encode())
         rid = url.split("/v1/recordings/")[1].split("/")[0]
         if url.endswith("/transcript"):
             return {"REC-A": Resp(200, body=TRANSCRIPT.encode()),

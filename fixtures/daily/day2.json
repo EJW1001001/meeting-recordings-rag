@@ -2,12 +2,12 @@
   "recordings": [
     {
       "recordingId": "DUMMY-REC-004",
-      "meetingKey": "dummy-mk-004",
-      "startTimeinMs": 1790345600000,
+      "meetingId": "dummy-mk-004",
+      "startTimeMs": 1790345600000,
       "duration": 1800000,
-      "isTranscriptGenerated": true,
-      "isTranscriptionEnabled": true,
-      "isSummaryGenerated": false
+      "hasTranscript": true,
+      "transcriptionEnabled": true,
+      "hasSummary": false
     }
   ],
   "transcripts": {

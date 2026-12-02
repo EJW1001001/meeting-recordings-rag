@@ -2,30 +2,30 @@
   "recordings": [
     {
       "recordingId": "DUMMY-REC-001",
-      "meetingKey": "dummy-mk-001",
-      "startTimeinMs": 1790086400000,
+      "meetingId": "dummy-mk-001",
+      "startTimeMs": 1790086400000,
       "duration": 1800000,
-      "isTranscriptGenerated": true,
-      "isTranscriptionEnabled": true,
-      "isSummaryGenerated": false
+      "hasTranscript": true,
+      "transcriptionEnabled": true,
+      "hasSummary": false
     },
     {
       "recordingId": "DUMMY-REC-002",
-      "meetingKey": "dummy-mk-002",
-      "startTimeinMs": 1790172800000,
+      "meetingId": "dummy-mk-002",
+      "startTimeMs": 1790172800000,
       "duration": 1800000,
-      "isTranscriptGenerated": true,
-      "isTranscriptionEnabled": true,
-      "isSummaryGenerated": false
+      "hasTranscript": true,
+      "transcriptionEnabled": true,
+      "hasSummary": false
     },
     {
       "recordingId": "DUMMY-REC-003",
-      "meetingKey": "dummy-mk-003",
-      "startTimeinMs": 1790259200000,
+      "meetingId": "dummy-mk-003",
+      "startTimeMs": 1790259200000,
       "duration": 1800000,
-      "isTranscriptGenerated": true,
-      "isTranscriptionEnabled": true,
-      "isSummaryGenerated": false
+      "hasTranscript": true,
+      "transcriptionEnabled": true,
+      "hasSummary": false
     }
   ],
   "transcripts": {

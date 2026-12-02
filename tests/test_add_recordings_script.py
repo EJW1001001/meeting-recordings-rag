@@ -15,8 +15,8 @@ class ListingGateway(FakeGateway):
     def get_inventory(self):
         self.requests += 1
         ids = ["NEW-1", "NEW-2", "REC-1", "REC-2", "REC-3"]
-        return {"recordings": [{"recordingId": i, "meetingKey": "mk" + i, "startTimeinMs": 1_790_000_000_000 + n, "duration": 60000,
-                                "isTranscriptGenerated": True, "isTranscriptionEnabled": True, "isSummaryGenerated": False}
+        return {"recordings": [{"recordingId": i, "meetingId": "mk" + i, "startTimeMs": 1_790_000_000_000 + n, "duration": 60000,
+                                "hasTranscript": True, "transcriptionEnabled": True, "hasSummary": False}
                                for n, i in enumerate(ids)], "count": 5}
 
 
