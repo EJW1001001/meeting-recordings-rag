@@ -1,6 +1,6 @@
-"""Client for the deployed Meeting gateway: OAuth M2M token cache + exactly four GET routes
+"""Client for the deployed Meeting gateway: OAuth client-credentials token cache + exactly four GET routes
 (pilot specification section 4). Never calls Platform directly, never logs tokens or signed URLs.
-Auth is the OAuth JWT only: there is no X-Media-Key and no per-recording allowlist (retired by WP3).
+Auth is the OAuth bearer JWT only: there is no X-Media-Key and no per-recording allowlist (retired by WP3).
 
     GET /v1/meetings
     GET /v1/recordings
@@ -103,14 +103,14 @@ class MediaGatewayClient:
             raise _network_error(exc) from None
         self.token_requests += 1
         if r.status_code != 200:
-            raise GatewayError("AUTH_TOKEN_FAILED", f"OAuth returned HTTP {r.status_code}", r.status_code)
+            raise GatewayError("AUTH_TOKEN_FAILED", f"token endpoint returned HTTP {r.status_code}", r.status_code)
         try:
             payload = r.json()
             token, ttl = payload["access_token"], int(payload["expires_in"])
         except (ValueError, KeyError, TypeError, OverflowError):
-            raise GatewayError("AUTH_TOKEN_FAILED", "OAuth answer is not a valid token response", 200) from None
+            raise GatewayError("AUTH_TOKEN_FAILED", "token endpoint answer is not a valid token response", 200) from None
         if not isinstance(token, str) or not token or not 0 < ttl <= 30 * 86400:
-            raise GatewayError("AUTH_TOKEN_FAILED", "OAuth answer is not a valid token response", 200)
+            raise GatewayError("AUTH_TOKEN_FAILED", "token endpoint answer is not a valid token response", 200)
         self._token, self._expires = token, self._clock() + ttl
         return self._token
 
