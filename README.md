@@ -84,6 +84,28 @@ and `fixture` (offline, synthetic). If your platform's JSON uses other field nam
 | `visual_lab/` | Optional demo UI |
 | `fixtures/`, `tests/` | Synthetic data and tests |
 
+## Docker and Cloud Run
+
+The image serves the search API in keyword mode over the synthetic fixtures. It holds no models and no real data,
+and it does not start without `MEETING_API_KEY`.
+
+```bash
+docker build -t meeting-rag .
+docker run --rm -p 8080:8080 -e MEETING_API_KEY=change-me meeting-rag
+curl http://127.0.0.1:8080/health
+curl -H "Authorization: Bearer change-me" -H "Content-Type: application/json" \
+     -d '{"question": "budget", "mode": "keyword"}' http://127.0.0.1:8080/search
+```
+
+Cloud Run builds from the same Dockerfile. Keep the key in Secret Manager (here as a secret named `meeting-api-key`):
+
+```bash
+gcloud run deploy meeting-rag --source . --region us-central1 --max-instances 1 \
+  --allow-unauthenticated --set-secrets MEETING_API_KEY=meeting-api-key:latest
+```
+
+The database is rebuilt into the image on every build; anything written at run time is lost when the instance stops.
+
 ## Limitations
 
 English only, one tenant, no timestamps in native transcripts, cloud storage is a stub, evidence thresholds are provisional.

@@ -1,0 +1,10 @@
+# allow-list: anything not named here (.env, .private_data, .git, ...) never reaches the image
+*
+!requirements.lock
+!src
+!apps/run_search_api.py
+!config
+!sql
+!fixtures/transcripts
+fixtures/transcripts/private_*
+**/__pycache__
