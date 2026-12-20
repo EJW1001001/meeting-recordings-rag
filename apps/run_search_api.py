@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import uvicorn  # noqa: E402
 
 from meeting_rag.api import create_app  # noqa: E402
+from meeting_rag.rag.evidence import RetrievalConfig  # noqa: E402
 from meeting_rag.storage.manifest import Manifest  # noqa: E402
 
 HOST, PORT = "127.0.0.1", 8020
@@ -31,7 +32,12 @@ def build_app():
         from meeting_rag.llm.summarize import DEFAULT_URL, LocalLLM
         llm_model = os.environ["MEETING_LLM_MODEL"]
         llm = LocalLLM(llm_model, os.getenv("MEETING_LLM_URL", DEFAULT_URL))
-    return create_app(Manifest(), embedder=embedder, index=index, llm=llm, llm_model=llm_model)
+    reranker = None
+    if embedder is not None and os.getenv("MEETING_RERANKER"):      # cross-encoder, must already be in the model cache
+        from meeting_rag.rag.rerank import CrossEncoderReranker
+        reranker = CrossEncoderReranker()
+    cfg = RetrievalConfig(excerpt_words=200)                        # the caller's model writes from these passages
+    return create_app(Manifest(), embedder=embedder, index=index, llm=llm, llm_model=llm_model, cfg=cfg, reranker=reranker)
 
 
 if __name__ == "__main__":

@@ -107,7 +107,9 @@ gcloud run deploy meeting-rag --source . --region us-central1 --max-instances 1 
 The database is rebuilt into the image on every build; anything written at run time is lost when the instance stops.
 
 To ask a deployed API from the visual lab, put `LAB_API_URL` and `LAB_API_KEY` in `.env` and pick "My API" next to the
-question box. The API answers from its own data: files uploaded to the lab are not sent to it.
+question box. With it selected, the transcript of each processed file (never the media) and any pasted text are sent to
+`POST /transcripts`, which chunks and embeds them. The demo stores them inside the instance, so they are lost when it
+stops; run with `--max-instances 1`. The API reranks results with a cross-encoder before the local model writes the answer.
 
 ## Limitations
 

@@ -22,13 +22,21 @@ def base_url() -> str:
 
 
 def search(question: str, top_k: int, mode: str) -> dict:
+    return _post("/search", {"question": question, "top_k": top_k, "mode": mode})
+
+
+def add_transcript(title: str, text: str, origin: str, asr_model: str | None = None) -> dict:
+    return _post("/transcripts", {"title": title, "text": text, "origin": origin, "asr_model": asr_model})
+
+
+def _post(path: str, payload: dict) -> dict:
     url = base_url()
     if not url:
         raise HTTPException(503, "LAB_API_URL is not set (https, or http on this computer)")
     key = os.getenv("LAB_API_KEY") or ""
     try:
         with requests.Session() as session:
-            r = session.post(f"{url}/search", json={"question": question, "top_k": top_k, "mode": mode},
+            r = session.post(f"{url}{path}", json=payload,
                              headers={"Authorization": f"Bearer {key}"} if key else {},
                              timeout=TIMEOUT_S, allow_redirects=False)     # never resend the key elsewhere
         if r.status_code == 401:

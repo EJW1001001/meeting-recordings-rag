@@ -421,7 +421,7 @@ def test_api_auth_is_unchanged(m):
 
 
 def test_api_routes_are_exactly_the_documented_ones(m):
-    assert {r.path for r in api.create_app(m).routes} == {"/health", "/corpus", "/records", "/search", "/query", "/summary"}
+    assert {r.path for r in api.create_app(m).routes} == {"/health", "/corpus", "/records", "/search", "/query", "/summary", "/transcripts"}
 
 
 # ---- default cap of 10, --all ---------------------------------------------------------------------

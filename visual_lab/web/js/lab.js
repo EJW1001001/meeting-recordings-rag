@@ -236,7 +236,7 @@ $("go").onclick=async()=>{
     for(let i=1;i<=mine.length;i++){S.reveal=i;showGlyph(mine[i-1]);phase("remember","active","Placing idea "+i+" of "+mine.length+" on the map",Math.round(i/mine.length*90));await new Promise(r=>setTimeout(r,350))}
     S.reveal=null;phase("remember","active","Writing to the two databases...",95);await renderDB();
     phase("remember","done",e.vectors.length+" fingerprints stored · "+(e.embed_seconds+e.store_seconds).toFixed(2)+" s",100);
-    await refreshLibrary();$("q").focus();
+    await refreshLibrary();if(remoteOn())await sendToApi({file_id:S.fileId},"the transcript");$("q").focus();
     await summaryDone;
   }catch(err){alert(err.message);["listen","think","remember"].forEach(p=>$("p-"+p).classList.remove("active"))}
   finally{S.busy=false;$("go").disabled=false;refreshLibrary().catch(()=>{})}};
@@ -262,6 +262,13 @@ async function writeApiAnswer(q,r){
     at.className="answertext";at.textContent=w.answer;
     const ok=w.grounding.grounded;g.textContent=found+" · written by "+$("lm").value+" on this computer in "+w.seconds+" s · "+(ok?"names and numbers checked ✓":"⚠ not found in the passages: "+w.grounding.unsupported.join(", "));g.className="gline"+(ok?"":" warnl")}
   catch(err){at.className="answertext";at.textContent=r.evidence[0].excerpt;g.textContent=found+" · "+err.message;g.className="gline warnl"}}
+async function sendToApi(body,what){
+  $("sent").textContent="Saving "+what+" in your API...";
+  try{const r=await api("/api/remote_ingest",body);
+    $("sent").textContent="Saved in your API as "+r.recording_id+(r.created?"":" (already there)")+" · "+r.chunks+" chunks, "+r.vectors+" vectors in total";return true}
+  catch(e){$("sent").textContent="Not saved in your API: "+e.message;return false}}
+$("pastego").onclick=async()=>{const t=$("pastetext").value.trim();if(!t)return;$("pastego").disabled=true;
+  if(await sendToApi({text:t},"the text"))$("pastetext").value="";$("pastego").disabled=false};
 async function ask(){
   const q=$("q").value.trim();if(!q||$("q").disabled)return;$("askgo").disabled=true;
   if(remoteOn()){try{await askApi(q)}finally{$("askgo").disabled=false}return}
@@ -509,7 +516,7 @@ function pilotOpenTab(){if(!PL.loaded)pilotList()}
   loop();animMap();
   await refreshLibrary();await loadMap();drawMap();
   S.remoteUrl=(await api("/api/remote")).url;
-  if(S.remoteUrl){$("source").classList.remove("hide");$("source").onchange=()=>{$("scope").classList.toggle("hide",remoteOn());$("reply").classList.add("hide");$("answers").replaceChildren();updateAsk()};$("source").onchange()}
+  if(S.remoteUrl){$("source").classList.remove("hide");$("source").onchange=()=>{$("scope").classList.toggle("hide",remoteOn());$("paste").classList.toggle("hide",!remoteOn());$("sent").textContent="";$("reply").classList.add("hide");$("answers").replaceChildren();updateAsk()};$("source").onchange()}
 })().catch(e=>alert(e.message));
 
 /* Experiments tab: reads data/experiments.json (static numbers). One block per stage, each with a small illustration (invented text) and a metrics table. */

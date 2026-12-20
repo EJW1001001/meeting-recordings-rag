@@ -67,6 +67,10 @@
       <select id="source" class="hide" title="Who searches"><option value="api">My API</option><option value="lab">This lab</option></select>
       <select id="scope"><option value="all">All files</option><option value="this">Only the open file</option></select>
       <button id="askgo" disabled>Ask</button></div>
+    <details class="howfound hide" id="paste"><summary>Add text to my API</summary>
+      <textarea id="pastetext" rows="5" style="width:100%" placeholder="Paste a transcript here (English works best)"></textarea>
+      <button id="pastego" type="button">Save in my API</button></details>
+    <div class="note" id="sent" aria-live="polite"></div>
     <div class="reply hide" id="reply">
       <div class="replytop"><span class="chip" id="verdict"></span><span class="sim" id="sim"></span></div>
       <div class="answertext" id="answertext" aria-live="polite"></div>

@@ -1,5 +1,6 @@
-"""Local API (PDF stage 10, plans R7/R8): GET /health, GET /corpus, GET /records (inventory by date, ids and metadata only), POST /search, POST /query and POST /summary, nothing else.
+"""Local API (PDF stage 10, plans R7/R8): GET /health, GET /corpus, GET /records (inventory by date, ids and metadata only), POST /search, POST /query, POST /summary and POST /transcripts, nothing else.
 /query is the query engine (date filter first, top matches across videos with links; rag/query_engine.py).
+POST /transcripts (key required) adds one transcript sent as text and embeds it (ingestion/upload.py).
 
 /search with group_by=recording (+ optional recording/origin/snapshot filters) returns one entry per recording
 (rag/corpus.py); /corpus returns counts only.
@@ -25,7 +26,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 from .core import config
 from .core.errors import GatewayError
-from .ingestion import records
+from .ingestion import records, upload
 from .rag import corpus, evidence, query_engine
 from .rag.routing import RoutingError
 from .llm import summarize
@@ -33,6 +34,7 @@ from .storage.manifest import Manifest
 
 log = logging.getLogger("meeting_rag.api")
 MAX_BODY_BYTES = 4096            # a question is at most 500 characters; anything bigger is refused before parsing
+MAX_UPLOAD_BYTES = 256 * 1024    # POST /transcripts only
 
 
 _Date = Annotated[str | None, Query(min_length=1, max_length=40)]
@@ -71,6 +73,14 @@ class QueryRequest(BaseModel):
     latest: int | None = Field(default=None, ge=1, le=1000, strict=True)
 
 
+class TranscriptRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100_000)]
+    origin: Literal["PLATFORM_NATIVE", "LOCAL_ASR"] = "PLATFORM_NATIVE"
+    asr_model: Annotated[str, StringConstraints(min_length=1, max_length=64)] | None = None
+
+
 class SummaryRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     recording_id: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=128)]
@@ -88,7 +98,7 @@ def _reader(manifest) -> sqlite3.Connection:
 
 
 def create_app(manifest, embedder=None, index=None, cfg=None, api_key=None, llm=None, llm_model=None,
-               records_client=None, records_pilot=None) -> FastAPI:
+               records_client=None, records_pilot=None, reranker=None) -> FastAPI:
     """records_client + records_pilot (optional) enable GET /records?source=gateway (one read-only list request)."""
     if str(manifest.db_path) != ":memory:" and config.synced_problem(manifest.db_path):
         raise RuntimeError(config.synced_problem(manifest.db_path))
@@ -110,7 +120,7 @@ def create_app(manifest, embedder=None, index=None, cfg=None, api_key=None, llm=
             length = request.headers.get("content-length", "")
             if not length.isdigit():
                 return JSONResponse(status_code=411, content={"detail": "content-length required"})
-            if int(length) > MAX_BODY_BYTES:
+            if int(length) > (MAX_UPLOAD_BYTES if request.url.path == "/transcripts" else MAX_BODY_BYTES):
                 return JSONResponse(status_code=413, content={"detail": "request too large"})
         return await call_next(request)
 
@@ -146,11 +156,28 @@ def create_app(manifest, embedder=None, index=None, cfg=None, api_key=None, llm=
         try:
             with lock:
                 result = evidence.answer(conn, index, embedder, req.question, top_k=req.top_k, cfg=cfg,
-                                         mode="hybrid" if use_hybrid else "keyword", **extra)
+                                         mode="hybrid" if use_hybrid else "keyword",
+                                         reranker=reranker if use_hybrid else None, **extra)
         except RoutingError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from None
         return {**result, "mode": "hybrid" if use_hybrid else "keyword",
                 "fallback": req.mode == "hybrid" and not use_hybrid}
+
+    @app.post("/transcripts", dependencies=[Depends(require_key)])
+    def add_transcript(req: TranscriptRequest):
+        """Ingest one transcript sent as text. Writing needs a configured key, a file database and the embedder."""
+        if key is None:
+            raise HTTPException(status_code=403, detail="uploads need MEETING_API_KEY")
+        if not hybrid_ready or str(manifest.db_path) == ":memory:":
+            raise HTTPException(status_code=503, detail="uploads are not configured")
+        with lock:
+            writer = Manifest(manifest.db_path)           # connections are thread-bound: open one for this request
+            try:
+                return upload.add_transcript(writer, embedder, index, req.title, req.text, req.origin, req.asr_model)
+            except upload.UploadRefused as exc:
+                raise HTTPException(status_code=422, detail=str(exc)) from None
+            finally:
+                writer.close()
 
     @app.post("/query", dependencies=[Depends(require_key)])
     def query(req: QueryRequest):

@@ -573,7 +573,7 @@ def test_forced_500_has_generic_body_and_no_trace(world, monkeypatch):
 def test_only_the_documented_routes_exist(world):
     m, idx, emb, _ = world
     app = api.create_app(m, embedder=emb, index=idx)
-    assert {r.path for r in app.routes} == {"/health", "/corpus", "/records", "/search", "/query", "/summary"}
+    assert {r.path for r in app.routes} == {"/health", "/corpus", "/records", "/search", "/query", "/summary", "/transcripts"}
     c = TestClient(app)
     assert c.get("/docs").status_code == 404 and c.get("/openapi.json").status_code == 404
 

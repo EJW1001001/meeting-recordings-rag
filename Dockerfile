@@ -4,7 +4,7 @@
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/src PORT=8080 \
-    HF_HOME=/app/models MEETING_EMBEDDER=minilm MEETING_INDEX_PATH=/app/.private_data/index/minilm.sqlite
+    HF_HOME=/app/models MEETING_EMBEDDER=minilm MEETING_INDEX_PATH=/app/.private_data/index/minilm.sqlite MEETING_RERANKER=1
 WORKDIR /app
 
 # only what hybrid search needs, at the tested versions of requirements.lock; CPU-only torch (much smaller)
@@ -21,6 +21,7 @@ COPY fixtures/transcripts ./fixtures/transcripts
 # build the demo database and vectors from the synthetic transcripts, then drop root
 RUN python -m meeting_rag.cli ingest-fixture \
     && python -m meeting_rag.cli embed --model minilm \
+    && python -c "from sentence_transformers import CrossEncoder; CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2')" \
     && useradd --create-home app && chown -R app /app/.private_data
 USER app
 ENV HF_HUB_OFFLINE=1
