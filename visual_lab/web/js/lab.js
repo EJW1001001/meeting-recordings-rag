@@ -242,8 +242,21 @@ $("go").onclick=async()=>{
   finally{S.busy=false;$("go").disabled=false;refreshLibrary().catch(()=>{})}};
 
 // ---------- ask: retrieve the passages, then write the answer from them
+const remoteOn=()=>!!S.remoteUrl&&$("source").value==="api";
+async function askApi(q){
+  $("reply").classList.remove("hide");const vd=$("verdict"),at=$("answertext"),A=$("answers");
+  vd.textContent="Asking your API...";vd.className="chip";at.className="answertext wait";at.textContent="Waiting for "+S.remoteUrl+" (a sleeping instance takes a while)";
+  $("sim").textContent="";$("aboutline").textContent="";$("gline").textContent="";$("gline").className="gline";$("how").textContent="";$("how3").classList.add("hide");A.replaceChildren();renderChips([],[]);
+  try{const r=await api("/api/remote_ask",{question:q,top_k:3,mode:$("mode").value});
+    const lab={EVIDENCE_FOUND:["Found by your API","chip ok"],PARTIAL:["Maybe","chip"],INSUFFICIENT_EVIDENCE:["Not enough evidence","chip bad"]}[r.status]||[r.status,"chip"];
+    vd.textContent=lab[0];vd.className=lab[1];at.className="answertext";at.textContent=r.evidence.length?r.evidence[0].excerpt:"Your API found no passage that supports an answer.";
+    $("gline").textContent="Search: "+r.mode+(r.fallback?" (the API has no embeddings: keywords only)":"")+" · passages copied from your API, no model wrote them";
+    r.evidence.forEach((e,i)=>{const s=e.scores||{},d=el("div",null,"ans"),m=el("div",null,"m");
+      m.append(el("span","#"+(i+1)+" · "+e.recording_id+(s.dense!=null?" · similarity "+s.dense:"")+(s.bm25_rank?" · keyword #"+s.bm25_rank:"")+(s.strength?" · "+s.strength:"")));d.append(m,el("div",e.excerpt));A.append(d)})}
+  catch(err){vd.textContent="API error";vd.className="chip bad";at.className="answertext";at.textContent=err.message}}
 async function ask(){
   const q=$("q").value.trim();if(!q||$("q").disabled)return;$("askgo").disabled=true;
+  if(remoteOn()){try{await askApi(q)}finally{$("askgo").disabled=false}return}
   try{const body={question:q,top_k:3,mode:$("mode").value};if($("scope").value==="this"&&S.fileId)body.file_ids=[S.fileId];
     const r=await api("/api/ask",body);S.hits=r.hits;S.queryXY=r.query_xy;S.queryXYZ=r.query_xyz||r.query_xy.concat(0);S.anim={t0:performance.now()};openLens("memory");
     const lab={EVIDENCE_FOUND:["Found in the recording","ok"],PARTIAL_EVIDENCE:["Maybe","warn"],INSUFFICIENT_EVIDENCE:["Probably not in this recording","bad"]}[r.verdict];
@@ -311,7 +324,7 @@ function renderLibrary(){
     const rm=el("button","Remove","ghost sm");rm.onclick=e=>{e.stopPropagation();removeFile(f)};
     r.append(cb,el("span",f.name,"nm"),meta,chips,withs);if(f.duplicate_of){const dc=el("span","duplicate of "+f.duplicate_of.name+"; remove one","chip dupchip");dc.title="This file has the same text as "+f.duplicate_of.name+" ("+f.duplicate_of.file_id+")";r.append(dc)}if(em)r.append(em);r.append(rm);r.onclick=()=>selectFile(f.file_id);L.append(r)});
   updateCmp()}
-function updateAsk(){const any=S.lib.some(f=>f.steps.embedded);$("askbox").classList.toggle("hide",!any);$("q").disabled=!any;$("askgo").disabled=!any}
+function updateAsk(){const any=remoteOn()||S.lib.some(f=>f.steps.embedded);$("askbox").classList.toggle("hide",!any);$("q").disabled=!any;$("askgo").disabled=!any}
 function updateCmp(){$("cmpsel").textContent=S.cmp.size+" selected";$("cmpgo").disabled=S.cmp.size<2}
 async function removeFile(f){
   if(S.busy)return;if(!confirm("Remove \""+f.name+"\" and everything stored from it (text, chunks, vectors)? The other files stay."))return;
@@ -487,6 +500,8 @@ function pilotOpenTab(){if(!PL.loaded)pilotList()}
   if(o.llm.available&&o.llm.models.length)o.llm.models.forEach(m=>$("lm").append(new Option(m,m)));else $("lm").append(new Option("no summary (Ollama off)",""));
   loop();animMap();
   await refreshLibrary();await loadMap();drawMap();
+  S.remoteUrl=(await api("/api/remote")).url;
+  if(S.remoteUrl){$("source").classList.remove("hide");$("source").onchange=()=>{$("scope").classList.toggle("hide",remoteOn());$("reply").classList.add("hide");$("answers").replaceChildren();updateAsk()};$("source").onchange()}
 })().catch(e=>alert(e.message));
 
 /* Experiments tab: reads data/experiments.json (static numbers). One block per stage, each with a small illustration (invented text) and a metrics table. */

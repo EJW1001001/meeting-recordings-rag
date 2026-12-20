@@ -35,6 +35,8 @@ from meeting_rag.llm import summarize
 from meeting_rag.rag import chunking, keyword
 from meeting_rag.rag.vector_index import LocalVectorIndex
 
+from . import remote
+
 PORT = 8030
 MAX_UPLOAD = 300 * 1024 * 1024
 WHISPER_MODELS = ["tiny", "base", "small", "large-v3-turbo"]
@@ -813,6 +815,15 @@ def create_app() -> FastAPI:
                             "end_ms": info[i]["end_ms"] if i in info else None,
                             "preview": info[i]["body"][:70] if i in info else ""} for i, p in zip(ids, xy)],
                 "variance": [round(v, 4) for v in variance]}
+
+    @app.get("/api/remote")
+    def remote_info():
+        return {"url": remote.base_url()}
+
+    @app.post("/api/remote_ask")
+    def remote_ask(req: AskReq):
+        """Same question, answered by the deployed API ("dense only" does not exist there: it becomes hybrid)."""
+        return remote.search(req.question, req.top_k, "keyword" if req.mode == "keyword" else "hybrid")
 
     @app.post("/api/ask")
     def ask(req: AskReq):

@@ -86,7 +86,7 @@ and `fixture` (offline, synthetic). If your platform's JSON uses other field nam
 
 ## Docker and Cloud Run
 
-The image serves the search API in keyword mode over the synthetic fixtures. It holds no models and no real data,
+The image serves the search API with hybrid search (BM25 + MiniLM) over the synthetic fixtures. It holds no real data
 and it does not start without `MEETING_API_KEY`.
 
 ```bash
@@ -94,17 +94,20 @@ docker build -t meeting-rag .
 docker run --rm -p 8080:8080 -e MEETING_API_KEY=change-me meeting-rag
 curl http://127.0.0.1:8080/health
 curl -H "Authorization: Bearer change-me" -H "Content-Type: application/json" \
-     -d '{"question": "budget", "mode": "keyword"}' http://127.0.0.1:8080/search
+     -d '{"question": "who has to authorise a price reduction", "mode": "hybrid"}' http://127.0.0.1:8080/search
 ```
 
 Cloud Run builds from the same Dockerfile. Keep the key in Secret Manager (here as a secret named `meeting-api-key`):
 
 ```bash
-gcloud run deploy meeting-rag --source . --region us-central1 --max-instances 1 \
+gcloud run deploy meeting-rag --source . --region us-central1 --max-instances 1 --memory 1Gi \
   --allow-unauthenticated --set-secrets MEETING_API_KEY=meeting-api-key:latest
 ```
 
 The database is rebuilt into the image on every build; anything written at run time is lost when the instance stops.
+
+To ask a deployed API from the visual lab, put `LAB_API_URL` and `LAB_API_KEY` in `.env` and pick "My API" next to the
+question box. The API answers from its own data: files uploaded to the lab are not sent to it.
 
 ## Limitations
 
