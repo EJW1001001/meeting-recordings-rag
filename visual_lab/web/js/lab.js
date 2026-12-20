@@ -252,8 +252,16 @@ async function askApi(q){
     vd.textContent=lab[0];vd.className=lab[1];at.className="answertext";at.textContent=r.evidence.length?r.evidence[0].excerpt:"Your API found no passage that supports an answer.";
     $("gline").textContent="Search: "+r.mode+(r.fallback?" (the API has no embeddings: keywords only)":"")+" · passages copied from your API, no model wrote them";
     r.evidence.forEach((e,i)=>{const s=e.scores||{},d=el("div",null,"ans"),m=el("div",null,"m");
-      m.append(el("span","#"+(i+1)+" · "+e.recording_id+(s.dense!=null?" · similarity "+s.dense:"")+(s.bm25_rank?" · keyword #"+s.bm25_rank:"")+(s.strength?" · "+s.strength:"")));d.append(m,el("div",e.excerpt));A.append(d)})}
+      m.append(el("span","#"+(i+1)+" · "+e.recording_id+(s.dense!=null?" · similarity "+s.dense:"")+(s.bm25_rank?" · keyword #"+s.bm25_rank:"")+(s.strength?" · "+s.strength:"")));d.append(m,el("div",e.excerpt));A.append(d)});
+    if(r.evidence.length&&$("lm").value)await writeApiAnswer(q,r)}
   catch(err){vd.textContent="API error";vd.className="chip bad";at.className="answertext";at.textContent=err.message}}
+async function writeApiAnswer(q,r){
+  const at=$("answertext"),g=$("gline"),found=r.mode+" search by your API";
+  at.className="answertext wait";at.textContent="The local model is reading the passages your API found...";
+  try{const w=await api("/api/remote_answer",{question:q,passages:r.evidence.map(e=>e.excerpt),model:$("lm").value,weak:r.status==="PARTIAL"});
+    at.className="answertext";at.textContent=w.answer;
+    const ok=w.grounding.grounded;g.textContent=found+" · written by "+$("lm").value+" on this computer in "+w.seconds+" s · "+(ok?"names and numbers checked ✓":"⚠ not found in the passages: "+w.grounding.unsupported.join(", "));g.className="gline"+(ok?"":" warnl")}
+  catch(err){at.className="answertext";at.textContent=r.evidence[0].excerpt;g.textContent=found+" · "+err.message;g.className="gline warnl"}}
 async function ask(){
   const q=$("q").value.trim();if(!q||$("q").disabled)return;$("askgo").disabled=true;
   if(remoteOn()){try{await askApi(q)}finally{$("askgo").disabled=false}return}
